@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calendrier des Congés</title>
+  <script src="https://docs.getgrist.com/grist-plugin-api.js"></script>
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-size: 12px;
+      background: #f5f7fa;
+      color: #333;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ===== BARRE DE CONTRÔLES ===== */
+    #controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      background: #fff;
+      border-bottom: 2px solid #dde3ec;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+      z-index: 10;
+    }
+
+    #controls label {
+      font-weight: 600;
+      color: #555;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    #controls select {
+      border: 1px solid #c8d0dd;
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 12px;
+      background: #f9fbfd;
+      color: #333;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    #controls select:focus { border-color: #4a90d9; }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: #555;
+    }
+
+    .legend-box {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1px solid rgba(0,0,0,0.1);
+      flex-shrink: 0;
+    }
+
+    /* ===== CONTENEUR DU TABLEAU ===== */
+    #calendar-wrapper {
+      flex: 1;
+      overflow: auto;
+      padding: 10px;
+    }
+
+    /* ===== TABLEAU ===== */
+    #calendar-table {
+      border-collapse: collapse;
+      table-layout: fixed;
+      min-width: max-content;
+    }
+
+    /* Cellule nom agent (colonne figée visuellement) */
+    .col-agent {
+      min-width: 160px;
+      max-width: 180px;
+      width: 160px;
+      position: sticky;
+      left: 0;
+      background: #fff;
+      z-index: 3;
+      font-weight: 600;
+      padding: 4px 8px;
+      border: 1px solid #dde3ec;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* En-tête sticky */
+    thead tr th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #fff;
+    }
+
+    thead tr:first-child th.col-agent {
+      z-index: 5;
+      background: #fff;
+    }
+
+    thead tr:nth-child(2) th.col-agent {
+      z-index: 5;
+      background: #fff;
+    }
+
+    /* En-tête mois */
+    .th-month {
+      background: #1a3a5c !important;
+      color: #fff;
+      font-weight: 700;
+      text-align: center;
+      padding: 5px 2px;
+      border: 1px solid #1a3a5c;
+      font-size: 11px;
+      letter-spacing: 0.03em;
+    }
+
+    /* En-tête jour (numéro) */
+    .th-day {
+      width: 22px;
+      min-width: 22px;
+      max-width: 22px;
+      text-align: center;
+      padding: 3px 1px;
+      border: 1px solid #dde3ec;
+      font-size: 10px;
+      font-weight: 600;
+      color: #555;
+    }
+
+    .th-day.weekend  { background: #e8edf2 !important; color: #999; }
+    .th-day.ferie    { background: #d9e6f2 !important; color: #3a6ea5; }
+
+    /* En-tête jour abrégé (lun, mar...) */
+    .th-dayname {
+      width: 22px;
+      min-width: 22px;
+      max-width: 22px;
+      text-align: center;
+      padding: 2px 1px;
+      border: 1px solid #dde3ec;
+      font-size: 9px;
+      color: #888;
+    }
+
+    .th-dayname.weekend { background: #e8edf2 !important; color: #bbb; }
+    .th-dayname.ferie   { background: #d9e6f2 !important; color: #6699cc; }
+
+    /* Cellule de données */
+    td.day-cell {
+      width: 22px;
+      min-width: 22px;
+      max-width: 22px;
+      height: 20px;
+      border: 1px solid #e8edf2;
+      padding: 0;
+      text-align: center;
+      vertical-align: middle;
+      cursor: default;
+      transition: background 0.1s;
+      position: relative;
+    }
+
+    td.day-cell:hover { filter: brightness(0.9); z-index: 1; }
+
+    /* États des cellules */
+    td.day-cell.weekend  { background: #e8edf2; }
+    td.day-cell.ferie    { background: #d0e4f7; }
+    td.day-cell.conge    { background: #4caf8a; }
+    td.day-cell.vide     { background: #fff; }
+    td.day-cell.vac-sco  { background: #ffe082; }
+    td.day-cell.hors-periode { background: #f0f0f0; }
+
+    /* Ligne vacances scolaires */
+    tr.row-vacances td.col-agent {
+      background: #fff9e6;
+      color: #b8860b;
+      font-style: italic;
+      font-size: 11px;
+    }
+    tr.row-vacances td.day-cell.vac-sco { background: #ffe082; }
+    tr.row-vacances td.day-cell.weekend  { background: #e8edf2; }
+    tr.row-vacances td.day-cell.ferie    { background: #d0e4f7; }
+    tr.row-vacances td.day-cell.vide     { background: #fff; }
+
+    /* Lignes alternées */
+    tbody tr:not(.row-vacances):nth-child(even) td.col-agent { background: #f8fafc; }
+
+    /* Loading */
+    #loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      font-size: 15px;
+      color: #888;
+      gap: 10px;
+    }
+
+    .spinner {
+      width: 22px; height: 22px;
+      border: 3px solid #dde3ec;
+      border-top-color: #4a90d9;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Tooltip */
+    .tooltip {
+      position: fixed;
+      background: rgba(26,58,92,0.92);
+      color: #fff;
+      padding: 5px 9px;
+      border-radius: 5px;
+      font-size: 11px;
+      pointer-events: none;
+      z-index: 9999;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      display: none;
+    }
+
+    /* Message vide */
+    #empty-msg {
+      display: none;
+      padding: 30px;
+      text-align: center;
+      color: #999;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Barre de contrôles -->
+<div id="controls">
+  <div class="ctrl-group">
+    <label for="sel-annee">Année</label>
+    <select id="sel-annee"></select>
+  </div>
+  <div class="ctrl-group">
+    <label for="sel-vue">Vue</label>
+    <select id="sel-vue">
+      <option value="annee">Année entière</option>
+      <option value="T1">Trimestre 1 (Jan–Mar)</option>
+      <option value="T2">Trimestre 2 (Avr–Jun)</option>
+      <option value="T3">Trimestre 3 (Jul–Sep)</option>
+      <option value="T4">Trimestre 4 (Oct–Déc)</option>
+      <option value="M0">Janvier</option>
+      <option value="M1">Février</option>
+      <option value="M2">Mars</option>
+      <option value="M3">Avril</option>
+      <option value="M4">Mai</option>
+      <option value="M5">Juin</option>
+      <option value="M6">Juillet</option>
+      <option value="M7">Août</option>
+      <option value="M8">Septembre</option>
+      <option value="M9">Octobre</option>
+      <option value="M10">Novembre</option>
+      <option value="M11">Décembre</option>
+    </select>
+  </div>
+  <div class="ctrl-group">
+    <label for="sel-unite">Unité</label>
+    <select id="sel-unite">
+      <option value="">— Toutes —</option>
+    </select>
+  </div>
+  <div class="ctrl-group">
+    <label for="sel-zone">Zone scolaire</label>
+    <select id="sel-zone">
+      <option value="A">Zone A</option>
+      <option value="B">Zone B</option>
+      <option value="C" selected>Zone C</option>
+    </select>
+  </div>
+  <div id="legend">
+    <div class="legend-item"><div class="legend-box" style="background:#4caf8a"></div>Congé</div>
+    <div class="legend-item"><div class="legend-box" style="background:#ffe082"></div>Vac. scolaires</div>
+    <div class="legend-item"><div class="legend-box" style="background:#d0e4f7"></div>Férié</div>
+    <div class="legend-item"><div class="legend-box" style="background:#e8edf2"></div>Week-end</div>
+  </div>
+</div>
+
+<!-- Zone calendrier -->
+<div id="calendar-wrapper">
+  <div id="loading"><div class="spinner"></div>Chargement des données…</div>
+  <div id="empty-msg">Aucun agent à afficher pour cette unité.</div>
+  <table id="calendar-table" style="display:none"></table>
+</div>
+
+<!-- Tooltip -->
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+// ============================================================
+// CONFIGURATION & ÉTAT GLOBAL
+// ============================================================
+const MOIS_NOMS = ['Janvier','Février','Mars','Avril','Mai','Juin',
+                   'Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+const JOURS_ABREGES = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
+
+// Plages de mois selon la vue sélectionnée
+const VUE_MOIS = {
+  annee: [0,1,2,3,4,5,6,7,8,9,10,11],
+  T1: [0,1,2], T2: [3,4,5], T3: [6,7,8], T4: [9,10,11],
+  M0:[0],M1:[1],M2:[2],M3:[3],M4:[4],M5:[5],
+  M6:[6],M7:[7],M8:[8],M9:[9],M10:[10],M11:[11]
+};
+
+let gristAgents = [];   // données table Liste_agents
+let gristConges = [];   // données table conges
+let joursFeries = {};   // { 'YYYY-MM-DD': 'Nom du jour' }
+let vacancesSco = {};   // { 'YYYY-MM-DD': 'Nom vacances' }
+let anneeActive = new Date().getFullYear();
+let anneeChargeesFeries = null;
+let anneeChargeesVacances = null;
+let zoneVacances = 'C';
+
+// ============================================================
+// UTILITAIRES DATE
+// ============================================================
+function dateToKey(d) {
+  return d.toISOString().slice(0, 10);
+}
+
+function estWeekend(d) {
+  const j = d.getDay();
+  return j === 0 || j === 6;
+}
+
+function estFerie(d) {
+  return !!joursFeries[dateToKey(d)];
+}
+
+function estVacSco(d) {
+  return !!vacancesSco[dateToKey(d)];
+}
+
+/** Retourne tous les jours d'un mois donné */
+function joursduMois(annee, mois) {
+  const jours = [];
+  const nbj = new Date(annee, mois + 1, 0).getDate();
+  for (let j = 1; j <= nbj; j++) {
+    jours.push(new Date(annee, mois, j));
+  }
+  return jours;
+}
+
+/** Convertit une valeur de date Grist (timestamp seconds ou string) en Date JS */
+function gristDateToJS(val) {
+  if (!val && val !== 0) return null;
+  if (typeof val === 'number') {
+    // Grist stocke les dates en secondes depuis epoch
+    return new Date(val * 1000);
+  }
+  if (typeof val === 'string') {
+    return new Date(val);
+  }
+  return null;
+}
+
+// ============================================================
+// CHARGEMENT JOURS FÉRIÉS (API data.gouv.fr)
+// ============================================================
+async function chargerJoursFeries(annee) {
+  if (anneeChargeesFeries === annee) return;
+  try {
+    const url = `https://calendrier.api.gouv.fr/jours-feries/metropole/${annee}.json`;
+    const resp = await fetch(url);
+    if (resp.ok) {
+      joursFeries = await resp.json(); // { 'YYYY-MM-DD': 'Nom' }
+      anneeChargeesFeries = annee;
+    }
+  } catch(e) {
+    // Fallback : calcul local des jours fériés fixes
+    joursFeries = calculerJoursFeriesLocaux(annee);
+    anneeChargeesFeries = annee;
+  }
+}
+
+/** Calcul local des jours fériés français (fallback si l'API est indisponible) */
+function calculerJoursFeriesLocaux(annee) {
+  const f = {};
+  const add = (m, d, nom) => {
+    const key = `${annee}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    f[key] = nom;
+  };
+  // Jours fériés fixes
+  add(1,1,'Jour de l\'an');
+  add(5,1,'Fête du Travail');
+  add(5,8,'Victoire 1945');
+  add(7,14,'Fête Nationale');
+  add(8,15,'Assomption');
+  add(11,1,'Toussaint');
+  add(11,11,'Armistice');
+  add(12,25,'Noël');
+  // Calcul de Pâques (algorithme de Meeus/Jones/Butcher)
+  const a = annee % 19, b = Math.floor(annee/100), c = annee % 100;
+  const d2 = Math.floor(b/4), e = b % 4, f2 = Math.floor((b+8)/25);
+  const g = Math.floor((b-f2+1)/3), h = (19*a+b-d2-g+15) % 30;
+  const i = Math.floor(c/4), k = c % 4;
+  const l = (32 + 2*e + 2*i - h - k) % 7;
+  const m2 = Math.floor((a + 11*h + 22*l)/451);
+  const month = Math.floor((h + l - 7*m2 + 114)/31);
+  const day = ((h + l - 7*m2 + 114) % 31) + 1;
+  const paques = new Date(annee, month-1, day);
+  const ludiPaques = new Date(paques); ludiPaques.setDate(ludiPaques.getDate()+1);
+  const ascension = new Date(paques); ascension.setDate(ascension.getDate()+39);
+  const pentecote = new Date(paques); pentecote.setDate(pentecote.getDate()+50);
+  [
+    [paques, 'Pâques'],[ludiPaques,'Lundi de Pâques'],
+    [ascension,'Ascension'],[pentecote,'Lundi de Pentecôte']
+  ].forEach(([dt, nom]) => {
+    f[`${annee}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`] = nom;
+  });
+  return f;
+}
+
+// ============================================================
+// CHARGEMENT VACANCES SCOLAIRES (API data.gouv.fr)
+// ============================================================
+async function chargerVacancesScolaires(annee, zone) {
+  const cle = `${annee}-${zone}`;
+  if (anneeChargeesVacances === cle) return;
+  vacancesSco = {};
+  try {
+    // L'API couvre l'année scolaire (ex: 2025 couvre 2024-2025 et 2025-2026)
+    for (const an of [annee - 1, annee]) {
+      const url = `https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-calendrier-scolaire/records?where=zones%20like%20%22Zone%20${zone}%22%20and%20annee_scolaire%20like%20%22${an}%22&limit=100&timezone=Europe%2FParis`;
+      const resp = await fetch(url);
+      if (!resp.ok) continue;
+      const data = await resp.json();
+      if (!data.results) continue;
+      for (const rec of data.results) {
+        const debut = new Date(rec.start_date || rec.date_debut);
+        const fin   = new Date(rec.end_date   || rec.date_fin);
+        const nom   = rec.description || rec.libelle || 'Vacances scolaires';
+        if (isNaN(debut) || isNaN(fin)) continue;
+        for (let d = new Date(debut); d <= fin; d.setDate(d.getDate()+1)) {
+          if (d.getFullYear() === annee) {
+            vacancesSco[dateToKey(new Date(d))] = nom;
+          }
+        }
+      }
+    }
+  } catch(e) {
+    // Silencieux : les vacances ne seront pas affichées
+    console.warn('Impossible de charger les vacances scolaires:', e);
+  }
+  anneeChargeesVacances = cle;
+}
+
+// ============================================================
+// CONSTRUCTION DU CALENDRIER
+// ============================================================
+function buildCalendar() {
+  const table = document.getElementById('calendar-table');
+  const loadingEl = document.getElementById('loading');
+  const emptyEl = document.getElementById('empty-msg');
+
+  // Filtrage des agents selon l'unité sélectionnée
+  const uniteFiltre = document.getElementById('sel-unite').value;
+  let agents = gristAgents;
+  if (uniteFiltre) {
+    agents = agents.filter(a => String(a.unite || '') === uniteFiltre);
+  }
+
+  loadingEl.style.display = 'none';
+
+  if (agents.length === 0) {
+    table.style.display = 'none';
+    emptyEl.style.display = 'block';
+    return;
+  }
+  emptyEl.style.display = 'none';
+  table.style.display = '';
+
+  // Mois à afficher
+  const vue = document.getElementById('sel-vue').value;
+  const moisAffiches = VUE_MOIS[vue] || VUE_MOIS['annee'];
+
+  // Construction de la liste de tous les jours à afficher, regroupés par mois
+  const colonnes = []; // [{ mois, jour: Date }]
+  moisAffiches.forEach(m => {
+    joursduMois(anneeActive, m).forEach(d => colonnes.push({ mois: m, jour: d }));
+  });
+
+  // Construction du dictionnaire des congés
+  // congés : { agentId: Set<'YYYY-MM-DD'> }
+  const congesParAgent = {};
+  for (const cg of gristConges) {
+    const id = cg.agent_id || cg.Liste_agents;
+    if (!id) continue;
+    const debut = gristDateToJS(cg.date_debut || cg.date_de_debut);
+    const fin   = gristDateToJS(cg.date_fin   || cg.date_de_fin);
+    if (!debut || !fin) continue;
+    if (!congesParAgent[id]) congesParAgent[id] = new Set();
+    for (let d = new Date(debut); d <= fin; d.setDate(d.getDate()+1)) {
+      if (d.getFullYear() === anneeActive) {
+        congesParAgent[id].add(dateToKey(new Date(d)));
+      }
+    }
+  }
+
+  // ---- Construction du HTML ----
+  let html = '<thead>';
+
+  // === LIGNE 1 : Mois ===
+  html += '<tr>';
+  html += `<th class="col-agent th-month" rowspan="2"></th>`;
+  moisAffiches.forEach(m => {
+    const nbj = new Date(anneeActive, m + 1, 0).getDate();
+    html += `<th class="th-month" colspan="${nbj}">${MOIS_NOMS[m]}</th>`;
+  });
+  html += '</tr>';
+
+  // === LIGNE 2 : Numéros des jours + lettres ===
+  html += '<tr>';
+  colonnes.forEach(({ jour }) => {
+    const wd = estWeekend(jour);
+    const fe = estFerie(jour);
+    let cls = 'th-day';
+    if (fe) cls += ' ferie';
+    else if (wd) cls += ' weekend';
+    const num = jour.getDate();
+    const lettre = JOURS_ABREGES[jour.getDay()];
+    html += `<th class="${cls}" title="${fe ? joursFeries[dateToKey(jour)] : ''}">
+      <div>${num}</div><div style="font-size:9px;color:#aaa">${lettre}</div>
+    </th>`;
+  });
+  html += '</tr>';
+
+  html += '</thead><tbody>';
+
+  // === LIGNE VACANCES SCOLAIRES ===
+  html += '<tr class="row-vacances">';
+  html += `<td class="col-agent">🏫 Vac. scolaires</td>`;
+  colonnes.forEach(({ jour }) => {
+    const key = dateToKey(jour);
+    const wd = estWeekend(jour);
+    const fe = estFerie(jour);
+    let cls = 'day-cell';
+    let title = '';
+    if (fe) { cls += ' ferie'; title = joursFeries[key]; }
+    else if (wd) cls += ' weekend';
+    else if (vacancesSco[key]) { cls += ' vac-sco'; title = vacancesSco[key]; }
+    else cls += ' vide';
+    html += `<td class="${cls}" title="${title}"></td>`;
+  });
+  html += '</tr>';
+
+  // === LIGNES AGENTS ===
+  agents.forEach((agent, idx) => {
+    const agId = agent.id;
+    const agNom = agent.identifiant_agent || agent.nom || `Agent ${agId}`;
+    const congesAgent = congesParAgent[agId] || new Set();
+
+    html += `<tr>`;
+    html += `<td class="col-agent" title="${agNom}">${agNom}</td>`;
+
+    colonnes.forEach(({ jour }) => {
+      const key = dateToKey(jour);
+      const wd = estWeekend(jour);
+      const fe = estFerie(jour);
+      let cls = 'day-cell';
+      let title = '';
+
+      if (fe) {
+        cls += ' ferie';
+        title = joursFeries[key] || 'Jour férié';
+      } else if (wd) {
+        cls += ' weekend';
+      } else if (congesAgent.has(key)) {
+        cls += ' conge';
+        title = 'Congé';
+      } else {
+        cls += ' vide';
+      }
+      html += `<td class="${cls}" data-agent="${agId}" data-date="${key}" title="${title}"></td>`;
+    });
+    html += '</tr>';
+  });
+
+  html += '</tbody>';
+  table.innerHTML = html;
+}
+
+// ============================================================
+// TOOLTIP DYNAMIQUE
+// ============================================================
+document.addEventListener('mousemove', e => {
+  const tooltip = document.getElementById('tooltip');
+  const cell = e.target.closest('td.day-cell, th.th-day');
+  if (!cell) { tooltip.style.display = 'none'; return; }
+  const t = cell.getAttribute('title');
+  if (!t) { tooltip.style.display = 'none'; return; }
+  tooltip.textContent = t;
+  tooltip.style.display = 'block';
+  tooltip.style.left = (e.clientX + 14) + 'px';
+  tooltip.style.top  = (e.clientY - 28) + 'px';
+});
+document.addEventListener('mouseleave', () => {
+  document.getElementById('tooltip').style.display = 'none';
+});
+
+// ============================================================
+// GRIST PLUGIN API
+// ============================================================
+
+/**
+ * Charge les données des tables Grist via l'API plugin.
+ * On utilise fetchTable pour lire deux tables différentes.
+ */
+async function chargerDonneesGrist() {
+  document.getElementById('loading').style.display = 'flex';
+  document.getElementById('calendar-table').style.display = 'none';
+
+  try {
+    // Chargement de la table Liste_agents
+    const tableAgents = await grist.docApi.fetchTable('Liste_agents');
+    gristAgents = [];
+    const nbAgents = (tableAgents.id || []).length;
+    for (let i = 0; i < nbAgents; i++) {
+      gristAgents.push({
+        id: tableAgents.id[i],
+        identifiant_agent: String(tableAgents.identifiant_agent?.[i] || ''),
+        unite: String(tableAgents.unite?.[i] || '')
+      });
+    }
+
+    // Chargement de la table conges
+    const tableConges = await grist.docApi.fetchTable('conges');
+    gristConges = [];
+    const nbConges = (tableConges.id || []).length;
+    for (let i = 0; i < nbConges; i++) {
+      // Détection automatique des noms de champs (date_debut / date_de_debut / etc.)
+      const debut = tableConges.date_debut?.[i]
+                 ?? tableConges.date_de_debut?.[i]
+                 ?? tableConges.DateDebut?.[i]
+                 ?? null;
+      const fin   = tableConges.date_fin?.[i]
+                 ?? tableConges.date_de_fin?.[i]
+                 ?? tableConges.DateFin?.[i]
+                 ?? null;
+      // Référence à l'agent (clé étrangère)
+      const agentRef = tableConges.Liste_agents?.[i]
+                    ?? tableConges.agent?.[i]
+                    ?? tableConges.agent_id?.[i]
+                    ?? null;
+      if (debut !== null && fin !== null) {
+        gristConges.push({ agent_id: agentRef, date_debut: debut, date_fin: fin });
+      }
+    }
+
+    // Remplissage du filtre unité
+    peuplerFiltreUnite();
+
+  } catch(err) {
+    console.error('Erreur chargement Grist:', err);
+    document.getElementById('loading').innerHTML =
+      `<span style="color:#c0392b">⚠ Erreur de chargement des données Grist.<br>
+       Vérifiez les noms des tables (Liste_agents, conges) et les droits d'accès.</span>`;
+    return;
+  }
+}
+
+function peuplerFiltreUnite() {
+  const sel = document.getElementById('sel-unite');
+  const valActuelle = sel.value;
+  // Vider puis remplir
+  sel.innerHTML = '<option value="">— Toutes —</option>';
+  const unites = [...new Set(gristAgents.map(a => a.unite).filter(Boolean))].sort();
+  unites.forEach(u => {
+    const opt = document.createElement('option');
+    opt.value = u; opt.textContent = u;
+    if (u === valActuelle) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function peuplerFiltreAnnee() {
+  const sel = document.getElementById('sel-annee');
+  const current = new Date().getFullYear();
+  for (let y = current - 3; y <= current + 2; y++) {
+    const opt = document.createElement('option');
+    opt.value = y; opt.textContent = y;
+    if (y === current) { opt.selected = true; anneeActive = y; }
+    sel.appendChild(opt);
+  }
+}
+
+// ============================================================
+// RAFRAÎCHISSEMENT COMPLET
+// ============================================================
+async function refresh() {
+  document.getElementById('loading').style.display = 'flex';
+  document.getElementById('calendar-table').style.display = 'none';
+  zoneVacances = document.getElementById('sel-zone').value;
+  await Promise.all([
+    chargerJoursFeries(anneeActive),
+    chargerVacancesScolaires(anneeActive, zoneVacances)
+  ]);
+  buildCalendar();
+}
+
+// ============================================================
+// ÉVÉNEMENTS CONTROLS
+// ============================================================
+document.getElementById('sel-annee').addEventListener('change', async e => {
+  anneeActive = parseInt(e.target.value);
+  anneeChargeesFeries = null;
+  anneeChargeesVacances = null;
+  await refresh();
+});
+
+document.getElementById('sel-vue').addEventListener('change', () => buildCalendar());
+
+document.getElementById('sel-unite').addEventListener('change', () => buildCalendar());
+
+document.getElementById('sel-zone').addEventListener('change', async () => {
+  anneeChargeesVacances = null;
+  await refresh();
+});
+
+// ============================================================
+// INITIALISATION GRIST
+// ============================================================
+(async function init() {
+  peuplerFiltreAnnee();
+
+  // Attendre que l'API Grist soit prête
+  await grist.ready({
+    requiredAccess: 'read table',
+    columns: [],  // pas de mapping de colonne : on lit les tables directement
+  });
+
+  // Chargement initial
+  await chargerDonneesGrist();
+  await refresh();
+
+  // Réagir aux modifications des tables (mise à jour automatique)
+  grist.on('message', async (msg) => {
+    if (msg.tableId === 'Liste_agents' || msg.tableId === 'conges') {
+      await chargerDonneesGrist();
+      buildCalendar();
+    }
+  });
+})();
+</script>
+</body>
+</html>
