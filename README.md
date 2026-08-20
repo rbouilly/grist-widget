@@ -1,2 +1,3 @@
-# rbouilly.github.io
-Custom widget calendar
+# grist-widget
+
+Plusieurs custom widget pour Grist.
