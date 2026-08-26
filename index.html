@@ -871,6 +871,11 @@ async function chargerDonneesGrist() {
         en_poste:          parseEnPoste(tA.EN_POSTE?.[i])       // ← nouveau
       });
     }
+    // Tri alphabétique par nom d'agent (insensible à la casse, ordre français)
+    gristAgents.sort((a, b) =>
+      (a.agent || '').localeCompare(b.agent || '', 'fr', { sensitivity: 'base' })
+    );
+
 
     // --- Table Conges_seb ---
     const tC = await grist.docApi.fetchTable('Conges_seb');
