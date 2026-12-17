@@ -1023,8 +1023,8 @@ const CONFIG = {
       }
     },
 
-    Code_postaux_reunion: {
-      tableId: "Code_postaux_reunion",    // ID exact de la table dans Grist
+    Codes_postaux_reunion: {
+      tableId: "Codes_postaux_reunion",    // ID exact de la table dans Grist
       fields: {
         commune_libelle_complet: { colId: "commune_libelle_complet", label: "Commune", required: false }
       }
@@ -1315,8 +1315,8 @@ async function loadGristData() {
       .filter(it => it.label.trim() !== '');
 
     // Communes
-    const cpTable = await grist.docApi.fetchTable(CONFIG.tables.Code_postaux_reunion.tableId);
-    const cpField = CONFIG.tables.Code_postaux_reunion.fields.commune_libelle_complet.colId;
+    const cpTable = await grist.docApi.fetchTable(CONFIG.tables.Codes_postaux_reunion.tableId);
+    const cpField = CONFIG.tables.Codes_postaux_reunion.fields.commune_libelle_complet.colId;
     const rawCommunes = cpTable[cpField] || [];
     state.communes = [...new Set(rawCommunes.map(c => String(c)).filter(c => c.trim() !== ''))].sort();
 
