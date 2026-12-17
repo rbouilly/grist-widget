@@ -966,13 +966,6 @@
 ===================================================== -->
 <script>
 /* ======================================================
-   ██████╗  ██████╗ ███╗   ██╗███████╗██╗ ██████╗
-   ██╔════╝██╔═══██╗████╗  ██║██╔════╝██║██╔════╝
-   ██║     ██║   ██║██╔██╗ ██║█████╗  ██║██║  ███╗
-   ██║     ██║   ██║██║╚██╗██║██╔══╝  ██║██║   ██║
-   ╚██████╗╚██████╔╝██║ ╚████║██║     ██║╚██████╔╝
-    ╚═════╝ ╚═════╝ ╚═╝  ╚═══╝╚═╝     ╚═╝ ╚═════╝
-
    SECTION CONFIGURATION — Adaptez cette section selon
    votre document Grist sans toucher au reste du code.
 ======================================================= */
@@ -1044,8 +1037,8 @@ const CONFIG = {
       }
     },
 
-    courriers_sortants: {
-      tableId: "courriers_sortants",      // ID exact de la table dans Grist
+    Courriers_sortants: {
+      tableId: "Courriers_sortants",      // ID exact de la table dans Grist
       fields: {
         PROJET_SOUMIS_A_LA_SIGNATURE_DE: { colId: "PROJET_SOUMIS_A_LA_SIGNATURE_DE", label: "Projet soumis à la signature de", required: true  },
         Destinataire:                     { colId: "Destinataire",                    label: "Destinataire",                    required: true  },
@@ -1169,14 +1162,14 @@ function applyLabelsFromConfig() {
   setFieldLabel('lbl-autres-prenoms-pm', cfg.Petitionnaires.fields.autres_prenoms_contact);
 
   // Étape 2
-  setFieldLabel('lbl-signature', cfg.courriers_sortants.fields.PROJET_SOUMIS_A_LA_SIGNATURE_DE);
-  setFieldLabel('lbl-sujet', cfg.courriers_sortants.fields.SUJET);
-  setFieldLabel('lbl-modalites', cfg.courriers_sortants.fields.MODALITES_D_ENVOI);
-  setFieldLabel('lbl-consignes', cfg.courriers_sortants.fields.CONSIGNES_AU_SECRETARIAT);
-  setFieldLabel('lbl-prefet', cfg.courriers_sortants.fields.N_DU_COURRIER_SIGNALE_PREFET);
-  setFieldLabel('lbl-rar', cfg.courriers_sortants.fields.Numero_RAR);
-  setFieldLabel('lbl-adresse-dossier', cfg.courriers_sortants.fields.ADRESSE_DU_DOSSIER_SOUS_U);
-  setFieldLabel('lbl-courrier-entrant', cfg.courriers_sortants.fields.courrier_entrant);
+  setFieldLabel('lbl-signature', cfg.Courriers_sortants.fields.PROJET_SOUMIS_A_LA_SIGNATURE_DE);
+  setFieldLabel('lbl-sujet', cfg.Courriers_sortants.fields.SUJET);
+  setFieldLabel('lbl-modalites', cfg.Courriers_sortants.fields.MODALITES_D_ENVOI);
+  setFieldLabel('lbl-consignes', cfg.Courriers_sortants.fields.CONSIGNES_AU_SECRETARIAT);
+  setFieldLabel('lbl-prefet', cfg.Courriers_sortants.fields.N_DU_COURRIER_SIGNALE_PREFET);
+  setFieldLabel('lbl-rar', cfg.Courriers_sortants.fields.Numero_RAR);
+  setFieldLabel('lbl-adresse-dossier', cfg.Courriers_sortants.fields.ADRESSE_DU_DOSSIER_SOUS_U);
+  setFieldLabel('lbl-courrier-entrant', cfg.Courriers_sortants.fields.courrier_entrant);
 }
 
 function setFieldLabel(elId, fieldCfg) {
@@ -1489,7 +1482,7 @@ function validateStep1() {
 }
 
 function validateStep2() {
-  const cfg = CONFIG.tables.courriers_sortants.fields;
+  const cfg = CONFIG.tables.Courriers_sortants.fields;
   let valid = true;
   let missingFields = [];
 
@@ -1631,8 +1624,8 @@ async function savePetitionnaire() {
 async function saveCourrier() {
   if (!validateStep2()) return;
 
-  const cfg = CONFIG.tables.courriers_sortants.fields;
-  const tableId = CONFIG.tables.courriers_sortants.tableId;
+  const cfg = CONFIG.tables.Courriers_sortants.fields;
+  const tableId = CONFIG.tables.Courriers_sortants.tableId;
 
   const destinataireId = parseInt(state.selectedPetitionnaireId, 10);
 
