@@ -1559,11 +1559,9 @@ async function savePetitionnaire() {
 
   try {
     const token = await grist.getAccessToken({ readOnly: false });
-    const docId = token.docId;
-    const baseUrl = token.baseUrl;
     
     const response = await fetch(
-      `${baseUrl}/api/docs/${docId}/tables/${tableId}/records`,
+      `${token.baseUrl}/tables/${tableId}/records`,
       {
         method: 'POST',
         headers: {
@@ -1573,7 +1571,10 @@ async function savePetitionnaire() {
         body: JSON.stringify({ records: [{ fields: rowData }] })
       }
     );
-    if (!response.ok) throw new Error(`Erreur HTTP ${response.status}`);
+    if (!response.ok) {
+      const errText = await response.text();
+      throw new Error(`Erreur HTTP ${response.status} : ${errText}`);
+    }
     const result = await response.json();
     const newId = result.records[0].id;
     state.createdPetitionnaireId = String(newId);
@@ -1627,11 +1628,9 @@ async function saveCourrier() {
 
   try {
     const token = await grist.getAccessToken({ readOnly: false });
-    const docId = token.docId;
-    const baseUrl = token.baseUrl;
     
     const response = await fetch(
-      `${baseUrl}/api/docs/${docId}/tables/${tableId}/records`,
+      `${token.baseUrl}/tables/${tableId}/records`,
       {
         method: 'POST',
         headers: {
@@ -1641,20 +1640,23 @@ async function saveCourrier() {
         body: JSON.stringify({ records: [{ fields: rowData }] })
       }
     );
-    if (!response.ok) throw new Error(`Erreur HTTP ${response.status}`);
+    if (!response.ok) {
+      const errText = await response.text();
+      throw new Error(`Erreur HTTP ${response.status} : ${errText}`);
+    }
     const result = await response.json();
     const newId = result.records[0].id;
     
-    // Récupérer l'identifiant métier du courrier
+    // Récupérer l'identifiant métier
     let identifiantAffiche = `Ligne #${newId}`;
     try {
       const rowResp = await fetch(
-        `${baseUrl}/api/docs/${docId}/tables/${tableId}/records/${newId}`,
+        `${token.baseUrl}/tables/${tableId}/records/${newId}`,
         { headers: { 'Authorization': `Bearer ${token.token}` } }
       );
       if (rowResp.ok) {
-        const rowData2 = await rowResp.json();
-        const val = rowData2.fields?.[cfg.Identifiant_du_courrier.colId];
+        const rowJson = await rowResp.json();
+        const val = rowJson.fields?.[cfg.Identifiant_du_courrier.colId];
         if (val) identifiantAffiche = String(val);
       }
     } catch(e) { /* On garde l'ID de ligne par défaut */ }
