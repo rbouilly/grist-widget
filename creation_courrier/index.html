@@ -6,13 +6,9 @@
   <title>Widget Nouveau Courrier</title>
   <script src="https://docs.getgrist.com/grist-plugin-api.js"></script>
   <style>
-    /* =====================================================
-       VARIABLES CSS & RESET
-    ===================================================== */
     :root {
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
-      --secondary: #6b7280;
       --success: #16a34a;
       --danger: #dc2626;
       --bg: #f8fafc;
@@ -22,7 +18,7 @@
       --text: #1e293b;
       --text-muted: #64748b;
       --radius: 8px;
-      --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow: 0 1px 3px rgba(0,0,0,0.1);
       --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
     }
 
@@ -38,9 +34,6 @@
       padding: 0;
     }
 
-    /* =====================================================
-       OVERLAY / MODAL
-    ===================================================== */
     #modal-overlay {
       display: none;
       position: fixed;
@@ -52,7 +45,7 @@
       padding: 0;
     }
     #modal-overlay.active { display: flex; }
-    
+
     #modal {
       background: var(--surface);
       border-radius: 0;
@@ -65,7 +58,7 @@
       flex-direction: column;
       overflow: hidden;
     }
-    /* Header modal */
+
     .modal-header {
       display: flex;
       align-items: center;
@@ -73,77 +66,47 @@
       padding: 18px 24px;
       border-bottom: 1px solid var(--border);
       background: var(--surface);
+      flex-shrink: 0;
     }
     .modal-header h2 {
       font-size: 18px;
       font-weight: 700;
       color: var(--text);
     }
-    .btn-close {
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: var(--text-muted);
-      padding: 4px;
-      border-radius: 4px;
-      transition: color 0.2s, background 0.2s;
-    }
-    .btn-close:hover { color: var(--text); background: var(--border); }
 
-    /* =====================================================
-       STEPPER
-    ===================================================== */
     .stepper {
       display: flex;
       align-items: center;
       padding: 16px 24px;
       border-bottom: 1px solid var(--border);
-      gap: 0;
       background: #f1f5f9;
+      flex-shrink: 0;
     }
     .step-item {
       display: flex;
       align-items: center;
       gap: 10px;
       flex: 1;
-      cursor: default;
     }
     .step-bubble {
       width: 32px; height: 32px;
       border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
-      font-weight: 700;
-      font-size: 14px;
+      font-weight: 700; font-size: 14px;
       border: 2px solid var(--border);
       background: var(--surface);
       color: var(--text-muted);
       flex-shrink: 0;
       transition: all 0.2s;
     }
-    .step-item.active .step-bubble {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-    .step-item.done .step-bubble {
-      background: var(--success);
-      border-color: var(--success);
-      color: #fff;
-    }
+    .step-item.active .step-bubble { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .step-item.done .step-bubble { background: var(--success); border-color: var(--success); color: #fff; }
     .step-label { font-size: 13px; font-weight: 600; color: var(--text-muted); }
     .step-item.active .step-label { color: var(--primary); }
     .step-item.done .step-label { color: var(--success); }
-    .step-sep {
-      flex: 0 0 32px;
-      height: 2px;
-      background: var(--border);
-      margin: 0 4px;
-    }
+    .step-sep { flex: 0 0 32px; height: 2px; background: var(--border); margin: 0 4px; }
     .step-sep.done { background: var(--success); }
 
-    /* =====================================================
-       CONTENU MODAL
-    ===================================================== */
     .modal-body {
       flex: 1;
       overflow-y: auto;
@@ -153,19 +116,11 @@
     .step-panel { display: none; }
     .step-panel.active { display: block; }
 
-    /* =====================================================
-       FORMULAIRE
-    ===================================================== */
     .section-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 14px;
-      padding-bottom: 6px;
+      font-size: 15px; font-weight: 700; color: var(--text);
+      margin-bottom: 14px; padding-bottom: 6px;
       border-bottom: 2px solid var(--primary);
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      display: flex; align-items: center; gap: 8px;
     }
 
     .form-grid {
@@ -177,31 +132,19 @@
     .form-grid.single { grid-template-columns: 1fr; }
     .form-col-full { grid-column: 1 / -1; }
 
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
     .form-group label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      font-size: 12px; font-weight: 600; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.04em;
     }
-    .form-group label .required {
-      color: var(--danger);
-      margin-left: 2px;
-    }
+    .form-group label .required { color: var(--danger); margin-left: 2px; }
 
     .form-group input,
     .form-group select,
     .form-group textarea {
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 12px;
-      font-size: 14px;
-      color: var(--text);
+      border-radius: 6px; padding: 8px 12px;
+      font-size: 14px; color: var(--text);
       background: var(--surface);
       transition: border-color 0.2s, box-shadow 0.2s;
       width: 100%;
@@ -217,21 +160,14 @@
     .form-group input.error,
     .form-group select.error { border-color: var(--danger); }
 
-    /* =====================================================
-       DROPDOWN CUSTOM (filtrable)
-    ===================================================== */
-    .dropdown-wrapper {
-      position: relative;
-    }
+    .dropdown-wrapper { position: relative; }
     .dropdown-input {
       width: 100%;
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 8px 36px 8px 12px;
-      font-size: 14px;
-      color: var(--text);
+      font-size: 14px; color: var(--text);
       background: var(--surface);
-      cursor: text;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
     .dropdown-input:focus {
@@ -241,12 +177,9 @@
     }
     .dropdown-input.error { border-color: var(--danger); }
     .dropdown-arrow {
-      position: absolute;
-      right: 10px;
-      top: 50%;
+      position: absolute; right: 10px; top: 50%;
       transform: translateY(-50%);
-      pointer-events: none;
-      color: var(--text-muted);
+      pointer-events: none; color: var(--text-muted);
     }
     .dropdown-list {
       display: none;
@@ -263,45 +196,32 @@
     }
     .dropdown-list.open { display: block; }
     .dropdown-option {
-      padding: 9px 14px;
-      cursor: pointer;
-      font-size: 14px;
-      transition: background 0.1s;
+      padding: 9px 14px; cursor: pointer;
+      font-size: 14px; transition: background 0.1s;
     }
-    .dropdown-option:hover, .dropdown-option.highlighted { background: #eff6ff; color: var(--primary); }
+    .dropdown-option:hover,
+    .dropdown-option.highlighted { background: #eff6ff; color: var(--primary); }
     .dropdown-option.no-result { color: var(--text-muted); font-style: italic; cursor: default; }
     .dropdown-option.no-result:hover { background: none; color: var(--text-muted); }
 
-    /* =====================================================
-       BLOC AJOUT DESTINATAIRE
-    ===================================================== */
     .info-box {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      border-radius: 8px;
-      padding: 12px 16px;
-      font-size: 13px;
-      color: #1e40af;
+      background: #eff6ff; border: 1px solid #bfdbfe;
+      border-radius: 8px; padding: 12px 16px;
+      font-size: 13px; color: #1e40af;
       margin-bottom: 16px;
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
+      display: flex; align-items: flex-start; gap: 10px;
     }
     .info-box svg { flex-shrink: 0; margin-top: 1px; }
 
     .btn-add-recipient {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
+      display: inline-flex; align-items: center; gap: 7px;
       padding: 8px 16px;
       background: none;
       border: 2px dashed var(--primary);
       border-radius: 8px;
       color: var(--primary);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
+      font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: background 0.2s;
       margin-bottom: 20px;
     }
     .btn-add-recipient:hover { background: #eff6ff; }
@@ -316,118 +236,78 @@
     }
     .creation-block.visible { display: block; }
 
-    /* Radio type */
-    .radio-group {
-      display: flex;
-      gap: 20px;
-      margin-bottom: 20px;
-    }
+    .radio-group { display: flex; gap: 20px; margin-bottom: 20px; }
     .radio-option {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 500;
+      display: flex; align-items: center; gap: 8px;
+      cursor: pointer; font-size: 14px; font-weight: 500;
     }
     .radio-option input[type="radio"] { accent-color: var(--primary); width: 16px; height: 16px; }
 
-    /* Sections conditionnelles */
     .pp-section, .pm-section { display: none; }
     .pp-section.visible, .pm-section.visible { display: block; }
 
     .bloc-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      font-size: 13px; font-weight: 700; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.05em;
       margin: 18px 0 12px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      display: flex; align-items: center; gap: 6px;
     }
     .bloc-title::before {
       content: '';
       display: inline-block;
-      width: 3px;
-      height: 14px;
+      width: 3px; height: 14px;
       background: var(--primary);
       border-radius: 2px;
     }
 
-    /* =====================================================
-       RÉSULTAT SUCCÈS
-    ===================================================== */
     .success-block {
       display: none;
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      border-radius: 10px;
-      padding: 24px;
-      text-align: center;
-      margin-top: 10px;
+      background: #f0fdf4; border: 1px solid #bbf7d0;
+      border-radius: 10px; padding: 24px;
+      text-align: center; margin-top: 10px;
     }
     .success-block.visible { display: block; }
     .success-block .success-icon {
       width: 56px; height: 56px;
-      background: #16a34a;
-      border-radius: 50%;
+      background: #16a34a; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
       margin: 0 auto 16px;
     }
     .success-block h3 { font-size: 17px; font-weight: 700; color: #15803d; margin-bottom: 8px; }
     .success-block .id-display {
-      font-size: 22px;
-      font-weight: 800;
-      color: var(--primary);
-      margin: 12px 0;
-      padding: 10px 20px;
-      background: #eff6ff;
-      border-radius: 8px;
+      font-size: 22px; font-weight: 800; color: var(--primary);
+      margin: 12px 0; padding: 10px 20px;
+      background: #eff6ff; border-radius: 8px;
       display: inline-block;
     }
     .success-block p { font-size: 14px; color: var(--text-muted); margin-bottom: 16px; }
     .btn-parapheur {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+      display: inline-flex; align-items: center; gap: 8px;
       padding: 10px 22px;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
+      background: var(--primary); color: #fff;
+      border: none; border-radius: 8px;
+      font-size: 14px; font-weight: 600;
+      cursor: pointer; text-decoration: none;
       transition: background 0.2s;
     }
     .btn-parapheur:hover { background: var(--primary-hover); }
 
-    /* =====================================================
-       FOOTER MODAL (boutons navigation)
-    ===================================================== */
     .modal-footer {
-      display: flex;
-      align-items: center;
+      display: flex; align-items: center;
       justify-content: space-between;
       padding: 16px 24px;
       border-top: 1px solid var(--border);
       background: var(--surface);
       gap: 12px;
+      flex-shrink: 0;
     }
     .footer-left, .footer-right { display: flex; gap: 10px; }
 
     .btn {
       display: inline-flex; align-items: center; gap: 7px;
-      padding: 9px 20px;
-      border-radius: 7px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      border: none;
-      transition: all 0.2s;
+      padding: 9px 20px; border-radius: 7px;
+      font-size: 14px; font-weight: 600;
+      cursor: pointer; border: none; transition: all 0.2s;
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
@@ -438,23 +318,14 @@
     .btn-success:hover { background: #15803d; }
     .btn-success:disabled { background: #86efac; cursor: not-allowed; }
 
-    /* =====================================================
-       TOAST NOTIFICATIONS
-    ===================================================== */
     #toast-container {
-      position: fixed;
-      top: 20px; right: 20px;
+      position: fixed; top: 20px; right: 20px;
       z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      display: flex; flex-direction: column; gap: 10px;
     }
     .toast {
-      padding: 12px 18px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 500;
-      color: #fff;
+      padding: 12px 18px; border-radius: 8px;
+      font-size: 14px; font-weight: 500; color: #fff;
       box-shadow: var(--shadow-lg);
       animation: slideIn 0.3s ease;
       max-width: 340px;
@@ -462,11 +333,8 @@
     .toast.success { background: var(--success); }
     .toast.error { background: var(--danger); }
     .toast.info { background: var(--primary); }
-    @keyframes slideIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes slideIn { from { opacity:0; transform:translateX(30px); } to { opacity:1; transform:translateX(0); } }
 
-    /* =====================================================
-       SPINNER
-    ===================================================== */
     .spinner {
       display: none;
       width: 16px; height: 16px;
@@ -477,30 +345,20 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Destinataire sélectionné badge */
     .recipient-badge {
       display: none;
-      align-items: center;
-      gap: 10px;
+      align-items: center; gap: 10px;
       padding: 10px 14px;
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      border-radius: 8px;
-      margin-bottom: 16px;
-      font-size: 14px;
-      font-weight: 500;
-      color: #15803d;
+      background: #f0fdf4; border: 1px solid #bbf7d0;
+      border-radius: 8px; margin-bottom: 16px;
+      font-size: 14px; font-weight: 500; color: #15803d;
     }
     .recipient-badge.visible { display: flex; }
     .recipient-badge .change-btn {
-      margin-left: auto;
-      font-size: 12px;
-      color: var(--primary);
-      cursor: pointer;
-      text-decoration: underline;
+      margin-left: auto; font-size: 12px;
+      color: var(--primary); cursor: pointer; text-decoration: underline;
     }
 
-    /* Scrollbar */
     .modal-body::-webkit-scrollbar,
     .dropdown-list::-webkit-scrollbar { width: 6px; }
     .modal-body::-webkit-scrollbar-track,
@@ -510,26 +368,14 @@
   </style>
 </head>
 <body>
-  
-<!-- =====================================================
-     MODAL PRINCIPAL (affiché directement)
-===================================================== -->
+
 <div id="modal-overlay" class="active">
   <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
 
-    <!-- Header -->
     <div class="modal-header">
       <h2 id="modal-title">✉️ Création d'un nouveau courrier</h2>
-      <!-- bouton croix de fermeture qui ne sert plus
-      <button class="btn-close" id="btn-close-modal" title="Fermer">
-        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-        </svg>
-      </button>
-      -->
     </div>
 
-    <!-- Stepper -->
     <div class="stepper">
       <div class="step-item active" id="step-indicator-1">
         <div class="step-bubble">1</div>
@@ -542,10 +388,9 @@
       </div>
     </div>
 
-    <!-- Corps -->
     <div class="modal-body">
 
-      <!-- ==================== ÉTAPE 1 ==================== -->
+      <!-- ÉTAPE 1 -->
       <div class="step-panel active" id="panel-step1">
 
         <div class="section-title">
@@ -556,31 +401,26 @@
           Sélection du destinataire
         </div>
 
-        <!-- Dropdown destinataire -->
         <div class="form-grid single" style="margin-bottom:12px;">
           <div class="form-group">
             <label id="lbl-destinataire">Destinataire <span class="required">*</span></label>
             <div class="dropdown-wrapper">
               <input type="text" class="dropdown-input" id="dd-petitionnaire-input"
-                placeholder="Rechercher un destinataire..."
-                autocomplete="off" />
+                placeholder="Rechercher un destinataire..." autocomplete="off" />
               <span class="dropdown-arrow">▾</span>
               <div class="dropdown-list" id="dd-petitionnaire-list"></div>
             </div>
           </div>
         </div>
 
-        <!-- Badge destinataire sélectionné -->
         <div class="recipient-badge" id="recipient-badge">
           <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M5 13l4 4L19 7"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
           </svg>
           <span id="recipient-badge-label"></span>
           <span class="change-btn" id="btn-change-recipient">Modifier</span>
         </div>
 
-        <!-- Info box -->
         <div class="info-box">
           <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -589,7 +429,6 @@
           <span>Si le destinataire n'existe pas dans la liste, vous pouvez le créer en cliquant sur le bouton ci-dessous.</span>
         </div>
 
-        <!-- Bouton créer destinataire -->
         <button class="btn-add-recipient" id="btn-toggle-creation">
           <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
@@ -597,10 +436,8 @@
           Créer un nouveau destinataire
         </button>
 
-        <!-- Bloc création -->
         <div class="creation-block" id="creation-block">
 
-          <!-- Type pétitionnaire -->
           <div class="form-group" style="margin-bottom:16px;">
             <label id="lbl-type-petitionnaire">Type de destinataire <span class="required">*</span></label>
             <div class="radio-group">
@@ -615,9 +452,8 @@
             </div>
           </div>
 
-          <!-- === PERSONNE PHYSIQUE === -->
+          <!-- PERSONNE PHYSIQUE -->
           <div class="pp-section visible" id="pp-section">
-
             <div class="bloc-title">Informations principales</div>
             <div class="form-grid">
               <div class="form-group">
@@ -649,7 +485,6 @@
                 <input type="tel" id="pp-telephone" placeholder="0262 00 00 00" />
               </div>
             </div>
-
             <div class="bloc-title">Adresse</div>
             <div class="form-grid">
               <div class="form-group form-col-full">
@@ -680,9 +515,8 @@
             </div>
           </div>
 
-          <!-- === PERSONNE MORALE === -->
+          <!-- PERSONNE MORALE -->
           <div class="pm-section" id="pm-section">
-
             <div class="bloc-title">Informations principales</div>
             <div class="form-grid">
               <div class="form-group form-col-full">
@@ -711,7 +545,6 @@
                 <input type="tel" id="pm-telephone" placeholder="0262 00 00 00" />
               </div>
             </div>
-
             <div class="bloc-title">Adresse</div>
             <div class="form-grid">
               <div class="form-group form-col-full">
@@ -740,7 +573,6 @@
                 </div>
               </div>
             </div>
-
             <div class="bloc-title">Contact principal</div>
             <div class="form-grid">
               <div class="form-group">
@@ -766,7 +598,6 @@
             </div>
           </div>
 
-          <!-- Bouton valider création -->
           <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
             <button class="btn btn-success" id="btn-save-petitionnaire">
               <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -781,7 +612,7 @@
       </div>
       <!-- FIN ÉTAPE 1 -->
 
-      <!-- ==================== ÉTAPE 2 ==================== -->
+      <!-- ÉTAPE 2 -->
       <div class="step-panel" id="panel-step2">
 
         <div class="section-title">
@@ -792,7 +623,6 @@
           Informations du courrier sortant
         </div>
 
-        <!-- Destinataire récapitulatif -->
         <div class="form-grid single" style="margin-bottom:16px;">
           <div class="form-group">
             <label>Destinataire sélectionné</label>
@@ -802,8 +632,6 @@
         </div>
 
         <div class="form-grid">
-
-          <!-- PROJET_SOUMIS_A_LA_SIGNATURE_DE -->
           <div class="form-group form-col-full">
             <label id="lbl-signature">Projet soumis à la signature de <span class="required">*</span></label>
             <div class="dropdown-wrapper">
@@ -814,13 +642,11 @@
             </div>
           </div>
 
-          <!-- SUJET -->
           <div class="form-group form-col-full">
             <label id="lbl-sujet">Sujet <span class="required">*</span></label>
             <input type="text" id="courrier-sujet" placeholder="Objet du courrier" />
           </div>
 
-          <!-- MODALITES_D_ENVOI -->
           <div class="form-group">
             <label id="lbl-modalites">Modalités d'envoi <span class="required">*</span></label>
             <div class="dropdown-wrapper">
@@ -831,31 +657,26 @@
             </div>
           </div>
 
-          <!-- CONSIGNES_AU_SECRETARIAT -->
           <div class="form-group">
             <label id="lbl-consignes">Consignes au secrétariat</label>
             <textarea id="courrier-consignes" placeholder="Instructions pour le secrétariat..."></textarea>
           </div>
 
-          <!-- N_DU_COURRIER_SIGNALE_PREFET -->
           <div class="form-group">
             <label id="lbl-prefet">N° du courrier signalé Préfet</label>
             <input type="text" id="courrier-prefet" placeholder="Numéro de référence Préfet" />
           </div>
 
-          <!-- Numero_RAR -->
           <div class="form-group">
             <label id="lbl-rar">Numéro RAR</label>
             <input type="text" id="courrier-rar" placeholder="Numéro d'accusé de réception" />
           </div>
 
-          <!-- ADRESSE_DU_DOSSIER_SOUS_U -->
           <div class="form-group form-col-full">
             <label id="lbl-adresse-dossier">Adresse du dossier sous U</label>
             <input type="text" id="courrier-adresse-dossier" placeholder="Chemin réseau du dossier" />
           </div>
 
-          <!-- courrier_entrant -->
           <div class="form-group form-col-full">
             <label id="lbl-courrier-entrant">Courrier entrant associé</label>
             <div class="dropdown-wrapper">
@@ -865,10 +686,8 @@
               <div class="dropdown-list" id="dd-courrier-entrant-list"></div>
             </div>
           </div>
-
         </div>
 
-        <!-- Bloc succès -->
         <div class="success-block" id="success-block">
           <div class="success-icon">
             <svg width="28" height="28" fill="none" stroke="white" viewBox="0 0 24 24">
@@ -897,20 +716,13 @@
       <!-- FIN ÉTAPE 2 -->
 
     </div>
-    <!-- FIN modal-body -->
 
-    <!-- Footer navigation -->
     <div class="modal-footer">
       <div class="footer-left">
-        <button class="btn btn-secondary" id="btn-prev" style="display:none;">
-          ← Retour
-        </button>
+        <button class="btn btn-secondary" id="btn-prev" style="display:none;">← Retour</button>
       </div>
       <div class="footer-right">
-        <button class="btn btn-secondary" id="btn-cancel">Annuler</button>
-        <button class="btn btn-primary" id="btn-next">
-          Étape suivante →
-        </button>
+        <button class="btn btn-primary" id="btn-next">Étape suivante →</button>
         <button class="btn btn-success" id="btn-submit" style="display:none;">
           <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
@@ -924,103 +736,89 @@
   </div>
 </div>
 
-<!-- Toast container -->
 <div id="toast-container"></div>
 
-<!-- =====================================================
-     SCRIPT PRINCIPAL
-===================================================== -->
 <script>
 /* ======================================================
-   SECTION CONFIGURATION — Adaptez cette section selon
-   votre document Grist sans toucher au reste du code.
+   CONFIGURATION
 ======================================================= */
 const CONFIG = {
 
-  /* ---- Libellé du bouton d'ouverture ---- */
-  btnLabel: "Nouveau courrier",
-
-  /* ---- URL du parapheur numérique ---- */
   parapheurUrl: "https://parapheur.din.gouv.fr/letter-file/",
 
-  /* ---- Table des pétitionnaires ---- */
   tables: {
 
     Petitionnaires: {
-      tableId: "Petitionnaires",          // ID exact de la table dans Grist
+      tableId: "Petitionnaires",
       fields: {
-        libelle_long:        { colId: "libelle_long",        label: "Destinataire",         required: true  },
-        type_petitionnaire:  { colId: "type_petitionnaire",  label: "Type de destinataire", required: true  },
-        // Personne physique
-        civilite:            { colId: "civilite",            label: "Civilité",             required: true  },
-        nom:                 { colId: "nom",                 label: "Nom",                  required: true  },
-        prenom:              { colId: "prenom",              label: "Prénom",               required: true  },
-        autres_prenoms:      { colId: "Autres_prenoms",      label: "Autres prénoms",       required: false },
-        email:               { colId: "email",               label: "Email",                required: false },
-        telephone:           { colId: "telephone",           label: "Téléphone",            required: false },
-        adresse1:            { colId: "adresse1",            label: "Adresse (ligne 1)",    required: false },
-        adresse2:            { colId: "adresse2",            label: "Adresse (ligne 2)",    required: false },
-        bp:                  { colId: "BP",                  label: "BP",                   required: false },
-        cedex:               { colId: "cedex",               label: "Cedex",                required: false },
-        commune:             { colId: "commune",             label: "Commune",              required: true  },
-        // Personne morale
-        structure:           { colId: "structure",           label: "Structure",            required: true  },
-        sigle:               { colId: "sigle",               label: "Sigle",                required: false },
-        type_structure:      { colId: "type_structure",      label: "Type de structure",    required: true  },
-        email_pm:            { colId: "email",               label: "Email",                required: false },
-        telephone_pm:        { colId: "telephone",           label: "Téléphone",            required: false },
-        adresse1_pm:         { colId: "adresse1",            label: "Adresse (ligne 1)",    required: false },
-        adresse2_pm:         { colId: "adresse2",            label: "Adresse (ligne 2)",    required: false },
-        bp_pm:               { colId: "BP",                  label: "BP",                   required: false },
-        cedex_pm:            { colId: "cedex",               label: "Cedex",                required: false },
-        commune_pm:          { colId: "commune",             label: "Commune",              required: true  },
-        // Contact PM
-        civilite_contact:    { colId: "civilite_contact",    label: "Civilité (contact)",   required: false },
-        nom_contact:         { colId: "nom_contact",         label: "Nom du contact",       required: false },
-        prenom_contact:      { colId: "prenom_contact",      label: "Prénom du contact",    required: false },
-        autres_prenoms_contact:{ colId:"Autres_prenoms_contact",label:"Autres prénoms",     required: false },
+        libelle_long:             { colId: "libelle_long",            label: "Destinataire",            required: true  },
+        type_petitionnaire:       { colId: "type_petitionnaire",      label: "Type de destinataire",    required: true  },
+        civilite:                 { colId: "civilite",                label: "Civilité",                required: true  },
+        nom:                      { colId: "nom",                     label: "Nom",                     required: true  },
+        prenom:                   { colId: "prenom",                  label: "Prénom",                  required: true  },
+        autres_prenoms:           { colId: "Autres_prenoms",          label: "Autres prénoms",          required: false },
+        email:                    { colId: "email",                   label: "Email",                   required: false },
+        telephone:                { colId: "telephone",               label: "Téléphone",               required: false },
+        adresse1:                 { colId: "adresse1",                label: "Adresse (ligne 1)",       required: false },
+        adresse2:                 { colId: "adresse2",                label: "Adresse (ligne 2)",       required: false },
+        bp:                       { colId: "BP",                      label: "BP",                      required: false },
+        cedex:                    { colId: "cedex",                   label: "Cedex",                   required: false },
+        commune:                  { colId: "commune",                 label: "Commune",                 required: true  },
+        structure:                { colId: "structure",               label: "Structure",               required: true  },
+        sigle:                    { colId: "sigle",                   label: "Sigle",                   required: false },
+        type_structure:           { colId: "type_structure",          label: "Type de structure",       required: true  },
+        email_pm:                 { colId: "email",                   label: "Email",                   required: false },
+        telephone_pm:             { colId: "telephone",               label: "Téléphone",               required: false },
+        adresse1_pm:              { colId: "adresse1",                label: "Adresse (ligne 1)",       required: false },
+        adresse2_pm:              { colId: "adresse2",                label: "Adresse (ligne 2)",       required: false },
+        bp_pm:                    { colId: "BP",                      label: "BP",                      required: false },
+        cedex_pm:                 { colId: "cedex",                   label: "Cedex",                   required: false },
+        commune_pm:               { colId: "commune",                 label: "Commune",                 required: true  },
+        civilite_contact:         { colId: "civilite_contact",        label: "Civilité (contact)",      required: false },
+        nom_contact:              { colId: "nom_contact",             label: "Nom du contact",          required: false },
+        prenom_contact:           { colId: "prenom_contact",          label: "Prénom du contact",       required: false },
+        autres_prenoms_contact:   { colId: "Autres_prenoms_contact",  label: "Autres prénoms",          required: false },
       }
     },
 
     Codes_postaux_reunion: {
-      tableId: "Codes_postaux_reunion",    // ID exact de la table dans Grist
+      tableId: "Codes_postaux_reunion",
       fields: {
         commune_libelle_complet: { colId: "commune_libelle_complet", label: "Commune", required: false }
       }
     },
 
     Niveau_signature: {
-      tableId: "Niveau_signature",        // ID exact de la table dans Grist
+      tableId: "Niveau_signature",
       fields: {
         LIBELLE: { colId: "LIBELLE", label: "Niveau de signature", required: false }
       }
     },
 
     Courriers_entrants: {
-      tableId: "Courriers_entrants",      // ID exact de la table dans Grist
+      tableId: "Courriers_entrants",
       fields: {
         libelle_courrier_entrant: { colId: "libelle_courrier_entrant", label: "Courrier entrant", required: false }
       }
     },
 
     Courriers_sortants: {
-      tableId: "Courriers_sortants",      // ID exact de la table dans Grist
+      tableId: "Courriers_sortants",
       fields: {
         PROJET_SOUMIS_A_LA_SIGNATURE_DE: { colId: "PROJET_SOUMIS_A_LA_SIGNATURE_DE", label: "Projet soumis à la signature de", required: true  },
         Destinataire:                     { colId: "Destinataire",                    label: "Destinataire",                    required: true  },
         SUJET:                            { colId: "SUJET",                           label: "Sujet",                           required: true  },
-        MODALITES_D_ENVOI:               { colId: "MODALITES_D_ENVOI",              label: "Modalités d'envoi",               required: true  },
-        CONSIGNES_AU_SECRETARIAT:        { colId: "CONSIGNES_AU_SECRETARIAT",       label: "Consignes au secrétariat",        required: false },
-        N_DU_COURRIER_SIGNALE_PREFET:    { colId: "N_DU_COURRIER_SIGNALE_PREFET",   label: "N° courrier signalé Préfet",      required: false },
-        Numero_RAR:                      { colId: "Numero_RAR",                     label: "Numéro RAR",                      required: false },
-        ADRESSE_DU_DOSSIER_SOUS_U:       { colId: "ADRESSE_DU_DOSSIER_SOUS_U",      label: "Adresse dossier sous U",          required: false },
-        courrier_entrant:                 { colId: "courrier_entrant",               label: "Courrier entrant associé",        required: false },
-        Identifiant_du_courrier:         { colId: "Identifiant_du_courrier",        label: "Identifiant du courrier",         required: false },
+        MODALITES_D_ENVOI:                { colId: "MODALITES_D_ENVOI",               label: "Modalités d'envoi",               required: true  },
+        CONSIGNES_AU_SECRETARIAT:         { colId: "CONSIGNES_AU_SECRETARIAT",        label: "Consignes au secrétariat",        required: false },
+        N_DU_COURRIER_SIGNALE_PREFET:     { colId: "N_DU_COURRIER_SIGNALE_PREFET",    label: "N° courrier signalé Préfet",      required: false },
+        Numero_RAR:                       { colId: "Numero_RAR",                      label: "Numéro RAR",                      required: false },
+        ADRESSE_DU_DOSSIER_SOUS_U:        { colId: "ADRESSE_DU_DOSSIER_SOUS_U",       label: "Adresse dossier sous U",          required: false },
+        courrier_entrant:                 { colId: "courrier_entrant",                label: "Courrier entrant associé",        required: false },
+        Identifiant_du_courrier:          { colId: "Identifiant_du_courrier",         label: "Identifiant du courrier",         required: false },
       }
     }
   },
 
-  /* ---- Modalités d'envoi (liste statique) ---- */
   modalitesEnvoi: [
     "Mail", "Courrier", "Interne", "Onagre",
     "GUN", "Site internet DEAL", "Site internet Préfecture"
@@ -1032,7 +830,7 @@ const CONFIG = {
 
 
 /* ======================================================
-   STATE APPLICATIF
+   STATE
 ======================================================= */
 const state = {
   currentStep: 1,
@@ -1040,22 +838,16 @@ const state = {
   selectedPetitionnaireLabel: null,
   createdPetitionnaireId: null,
   newCourrierCreated: false,
-
-  // Données chargées depuis Grist
-  petitionnaires: [],        // [{id, label}]
-  communes: [],              // [string]
-  typeStructures: [],        // [string]
-  niveauxSignature: [],      // [{id, label}]
-  courriersEntrants: [],     // [{id, label}]
-
-  // Sélections dropdowns étape 2
+  petitionnaires: [],
+  communes: [],
+  typeStructures: [],
+  niveauxSignature: [],
+  courriersEntrants: [],
   selectedSignatureId: null,
   selectedSignatureLabel: null,
   selectedModalite: null,
   selectedCourrierEntrantId: null,
   selectedCourrierEntrantLabel: null,
-
-  // Sélection commune dans les blocs création
   selectedCommunePP: null,
   selectedCommunePM: null,
   selectedTypeStructure: null,
@@ -1065,6 +857,8 @@ const state = {
 /* ======================================================
    UTILITAIRES
 ======================================================= */
+function $(id) { return document.getElementById(id); }
+
 function showToast(msg, type = 'info', duration = 3500) {
   const c = document.getElementById('toast-container');
   const t = document.createElement('div');
@@ -1074,68 +868,11 @@ function showToast(msg, type = 'info', duration = 3500) {
   setTimeout(() => t.remove(), duration);
 }
 
-function $(id) { return document.getElementById(id); }
-
 function setLoading(spinnerId, btnEl, loading) {
   const sp = $(spinnerId);
-  if (loading) {
-    sp.style.display = 'inline-block';
-    btnEl.disabled = true;
-  } else {
-    sp.style.display = 'none';
-    btnEl.disabled = false;
-  }
-}
-
-function applyLabelsFromConfig() {
-  // Applique les labels définis dans CONFIG aux éléments du DOM
-  const cfg = CONFIG.tables;
-  $('lbl-destinataire').innerHTML =
-    cfg.Petitionnaires.fields.libelle_long.label +
-    (cfg.Petitionnaires.fields.libelle_long.required ? ' <span class="required">*</span>' : '');
-
-  $('lbl-type-petitionnaire').innerHTML =
-    cfg.Petitionnaires.fields.type_petitionnaire.label +
-    (cfg.Petitionnaires.fields.type_petitionnaire.required ? ' <span class="required">*</span>' : '');
-
-  // PP
-  setFieldLabel('lbl-civilite-pp', cfg.Petitionnaires.fields.civilite);
-  setFieldLabel('lbl-nom-pp', cfg.Petitionnaires.fields.nom);
-  setFieldLabel('lbl-prenom-pp', cfg.Petitionnaires.fields.prenom);
-  setFieldLabel('lbl-autres-prenoms-pp', cfg.Petitionnaires.fields.autres_prenoms);
-  setFieldLabel('lbl-email-pp', cfg.Petitionnaires.fields.email);
-  setFieldLabel('lbl-telephone-pp', cfg.Petitionnaires.fields.telephone);
-  setFieldLabel('lbl-adresse1-pp', cfg.Petitionnaires.fields.adresse1);
-  setFieldLabel('lbl-adresse2-pp', cfg.Petitionnaires.fields.adresse2);
-  setFieldLabel('lbl-bp-pp', cfg.Petitionnaires.fields.bp);
-  setFieldLabel('lbl-cedex-pp', cfg.Petitionnaires.fields.cedex);
-  setFieldLabel('lbl-commune-pp', cfg.Petitionnaires.fields.commune);
-
-  // PM
-  setFieldLabel('lbl-structure', cfg.Petitionnaires.fields.structure);
-  setFieldLabel('lbl-sigle', cfg.Petitionnaires.fields.sigle);
-  setFieldLabel('lbl-type-structure', cfg.Petitionnaires.fields.type_structure);
-  setFieldLabel('lbl-email-pm', cfg.Petitionnaires.fields.email_pm);
-  setFieldLabel('lbl-telephone-pm', cfg.Petitionnaires.fields.telephone_pm);
-  setFieldLabel('lbl-adresse1-pm', cfg.Petitionnaires.fields.adresse1_pm);
-  setFieldLabel('lbl-adresse2-pm', cfg.Petitionnaires.fields.adresse2_pm);
-  setFieldLabel('lbl-bp-pm', cfg.Petitionnaires.fields.bp_pm);
-  setFieldLabel('lbl-cedex-pm', cfg.Petitionnaires.fields.cedex_pm);
-  setFieldLabel('lbl-commune-pm', cfg.Petitionnaires.fields.commune_pm);
-  setFieldLabel('lbl-civilite-pm', cfg.Petitionnaires.fields.civilite_contact);
-  setFieldLabel('lbl-nom-pm', cfg.Petitionnaires.fields.nom_contact);
-  setFieldLabel('lbl-prenom-pm', cfg.Petitionnaires.fields.prenom_contact);
-  setFieldLabel('lbl-autres-prenoms-pm', cfg.Petitionnaires.fields.autres_prenoms_contact);
-
-  // Étape 2
-  setFieldLabel('lbl-signature', cfg.Courriers_sortants.fields.PROJET_SOUMIS_A_LA_SIGNATURE_DE);
-  setFieldLabel('lbl-sujet', cfg.Courriers_sortants.fields.SUJET);
-  setFieldLabel('lbl-modalites', cfg.Courriers_sortants.fields.MODALITES_D_ENVOI);
-  setFieldLabel('lbl-consignes', cfg.Courriers_sortants.fields.CONSIGNES_AU_SECRETARIAT);
-  setFieldLabel('lbl-prefet', cfg.Courriers_sortants.fields.N_DU_COURRIER_SIGNALE_PREFET);
-  setFieldLabel('lbl-rar', cfg.Courriers_sortants.fields.Numero_RAR);
-  setFieldLabel('lbl-adresse-dossier', cfg.Courriers_sortants.fields.ADRESSE_DU_DOSSIER_SOUS_U);
-  setFieldLabel('lbl-courrier-entrant', cfg.Courriers_sortants.fields.courrier_entrant);
+  if (!sp) return;
+  sp.style.display = loading ? 'inline-block' : 'none';
+  btnEl.disabled = loading;
 }
 
 function setFieldLabel(elId, fieldCfg) {
@@ -1144,38 +881,73 @@ function setFieldLabel(elId, fieldCfg) {
   el.innerHTML = fieldCfg.label + (fieldCfg.required ? ' <span class="required">*</span>' : '');
 }
 
+function applyLabelsFromConfig() {
+  const cfg = CONFIG.tables;
+
+  const lbl = $(  'lbl-destinataire');
+  if (lbl) lbl.innerHTML = cfg.Petitionnaires.fields.libelle_long.label +
+    (cfg.Petitionnaires.fields.libelle_long.required ? ' <span class="required">*</span>' : '');
+
+  const lblt = $('lbl-type-petitionnaire');
+  if (lblt) lblt.innerHTML = cfg.Petitionnaires.fields.type_petitionnaire.label +
+    (cfg.Petitionnaires.fields.type_petitionnaire.required ? ' <span class="required">*</span>' : '');
+
+  setFieldLabel('lbl-civilite-pp',        cfg.Petitionnaires.fields.civilite);
+  setFieldLabel('lbl-nom-pp',             cfg.Petitionnaires.fields.nom);
+  setFieldLabel('lbl-prenom-pp',          cfg.Petitionnaires.fields.prenom);
+  setFieldLabel('lbl-autres-prenoms-pp',  cfg.Petitionnaires.fields.autres_prenoms);
+  setFieldLabel('lbl-email-pp',           cfg.Petitionnaires.fields.email);
+  setFieldLabel('lbl-telephone-pp',       cfg.Petitionnaires.fields.telephone);
+  setFieldLabel('lbl-adresse1-pp',        cfg.Petitionnaires.fields.adresse1);
+  setFieldLabel('lbl-adresse2-pp',        cfg.Petitionnaires.fields.adresse2);
+  setFieldLabel('lbl-bp-pp',              cfg.Petitionnaires.fields.bp);
+  setFieldLabel('lbl-cedex-pp',           cfg.Petitionnaires.fields.cedex);
+  setFieldLabel('lbl-commune-pp',         cfg.Petitionnaires.fields.commune);
+  setFieldLabel('lbl-structure',          cfg.Petitionnaires.fields.structure);
+  setFieldLabel('lbl-sigle',              cfg.Petitionnaires.fields.sigle);
+  setFieldLabel('lbl-type-structure',     cfg.Petitionnaires.fields.type_structure);
+  setFieldLabel('lbl-email-pm',           cfg.Petitionnaires.fields.email_pm);
+  setFieldLabel('lbl-telephone-pm',       cfg.Petitionnaires.fields.telephone_pm);
+  setFieldLabel('lbl-adresse1-pm',        cfg.Petitionnaires.fields.adresse1_pm);
+  setFieldLabel('lbl-adresse2-pm',        cfg.Petitionnaires.fields.adresse2_pm);
+  setFieldLabel('lbl-bp-pm',             cfg.Petitionnaires.fields.bp_pm);
+  setFieldLabel('lbl-cedex-pm',           cfg.Petitionnaires.fields.cedex_pm);
+  setFieldLabel('lbl-commune-pm',         cfg.Petitionnaires.fields.commune_pm);
+  setFieldLabel('lbl-civilite-pm',        cfg.Petitionnaires.fields.civilite_contact);
+  setFieldLabel('lbl-nom-pm',             cfg.Petitionnaires.fields.nom_contact);
+  setFieldLabel('lbl-prenom-pm',          cfg.Petitionnaires.fields.prenom_contact);
+  setFieldLabel('lbl-autres-prenoms-pm',  cfg.Petitionnaires.fields.autres_prenoms_contact);
+  setFieldLabel('lbl-signature',          cfg.Courriers_sortants.fields.PROJET_SOUMIS_A_LA_SIGNATURE_DE);
+  setFieldLabel('lbl-sujet',              cfg.Courriers_sortants.fields.SUJET);
+  setFieldLabel('lbl-modalites',          cfg.Courriers_sortants.fields.MODALITES_D_ENVOI);
+  setFieldLabel('lbl-consignes',          cfg.Courriers_sortants.fields.CONSIGNES_AU_SECRETARIAT);
+  setFieldLabel('lbl-prefet',             cfg.Courriers_sortants.fields.N_DU_COURRIER_SIGNALE_PREFET);
+  setFieldLabel('lbl-rar',               cfg.Courriers_sortants.fields.Numero_RAR);
+  setFieldLabel('lbl-adresse-dossier',    cfg.Courriers_sortants.fields.ADRESSE_DU_DOSSIER_SOUS_U);
+  setFieldLabel('lbl-courrier-entrant',   cfg.Courriers_sortants.fields.courrier_entrant);
+}
+
 
 /* ======================================================
-   DROPDOWN FILTRABLE — Factory
-   params :
-     inputId   : id de l'input text
-     listId    : id de la div liste
-     getItems  : fonction () => [{value, label}] ou [string]
-     onSelect  : callback(value, label)
-     allowEmpty: afficher option vide
+   DROPDOWN FILTRABLE
 ======================================================= */
 function initDropdown({ inputId, listId, getItems, onSelect, allowEmpty = false, placeholder = '' }) {
   const input = $(inputId);
-  const list = $(listId);
+  const list  = $(listId);
   if (!input || !list) return;
-
   if (placeholder) input.placeholder = placeholder;
 
   let highlighted = -1;
   let isOpen = false;
 
   function normalizeItems() {
-    const raw = getItems();
-    return raw.map(it => typeof it === 'string' ? { value: it, label: it } : it);
+    return getItems().map(it => typeof it === 'string' ? { value: it, label: it } : it);
   }
 
   function renderList(filter) {
     const items = normalizeItems();
     const q = (filter || '').toLowerCase().trim();
-    const filtered = q
-      ? items.filter(it => it.label.toLowerCase().includes(q))
-      : items;
-
+    const filtered = q ? items.filter(it => it.label.toLowerCase().includes(q)) : items;
     list.innerHTML = '';
     highlighted = -1;
 
@@ -1183,12 +955,7 @@ function initDropdown({ inputId, listId, getItems, onSelect, allowEmpty = false,
       const emptyOpt = document.createElement('div');
       emptyOpt.className = 'dropdown-option';
       emptyOpt.textContent = '— Aucun —';
-      emptyOpt.dataset.value = '';
-      emptyOpt.dataset.label = '';
-      emptyOpt.addEventListener('mousedown', (e) => {
-        e.preventDefault();
-        selectItem('', '');
-      });
+      emptyOpt.addEventListener('mousedown', e => { e.preventDefault(); selectItem('', ''); });
       list.appendChild(emptyOpt);
     }
 
@@ -1198,17 +965,11 @@ function initDropdown({ inputId, listId, getItems, onSelect, allowEmpty = false,
       noRes.textContent = 'Aucun résultat';
       list.appendChild(noRes);
     } else {
-      filtered.forEach((it, idx) => {
+      filtered.forEach(it => {
         const opt = document.createElement('div');
         opt.className = 'dropdown-option';
         opt.textContent = it.label;
-        opt.dataset.value = it.value;
-        opt.dataset.label = it.label;
-        opt.dataset.idx = idx;
-        opt.addEventListener('mousedown', (e) => {
-          e.preventDefault();
-          selectItem(it.value, it.label);
-        });
+        opt.addEventListener('mousedown', e => { e.preventDefault(); selectItem(it.value, it.label); });
         list.appendChild(opt);
       });
     }
@@ -1221,22 +982,13 @@ function initDropdown({ inputId, listId, getItems, onSelect, allowEmpty = false,
     if (onSelect) onSelect(value, label);
   }
 
-  function openList() {
-    renderList(input.value);
-    list.classList.add('open');
-    isOpen = true;
-  }
-
-  function closeList() {
-    list.classList.remove('open');
-    isOpen = false;
-  }
+  function openList()  { renderList(input.value); list.classList.add('open');    isOpen = true;  }
+  function closeList() { list.classList.remove('open');                           isOpen = false; }
 
   input.addEventListener('focus', () => openList());
   input.addEventListener('input', () => { renderList(input.value); if (!isOpen) openList(); });
-  input.addEventListener('blur', () => { setTimeout(() => closeList(), 150); });
-
-  input.addEventListener('keydown', (e) => {
+  input.addEventListener('blur',  () => setTimeout(() => closeList(), 150));
+  input.addEventListener('keydown', e => {
     const opts = list.querySelectorAll('.dropdown-option:not(.no-result)');
     if (e.key === 'ArrowDown') {
       e.preventDefault();
@@ -1250,9 +1002,7 @@ function initDropdown({ inputId, listId, getItems, onSelect, allowEmpty = false,
       if (opts[highlighted]) opts[highlighted].scrollIntoView({ block: 'nearest' });
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      if (highlighted >= 0 && opts[highlighted]) {
-        opts[highlighted].dispatchEvent(new MouseEvent('mousedown'));
-      }
+      if (highlighted >= 0 && opts[highlighted]) opts[highlighted].dispatchEvent(new MouseEvent('mousedown'));
     } else if (e.key === 'Escape') {
       closeList();
     }
@@ -1261,47 +1011,53 @@ function initDropdown({ inputId, listId, getItems, onSelect, allowEmpty = false,
 
 
 /* ======================================================
-   CHARGEMENT DES DONNÉES GRIST
+   CHARGEMENT DONNÉES GRIST
 ======================================================= */
 async function loadGristData() {
   try {
     // Pétitionnaires
     const petTable = await grist.docApi.fetchTable(CONFIG.tables.Petitionnaires.tableId);
     const petField = CONFIG.tables.Petitionnaires.fields.libelle_long.colId;
-    const ids = petTable.id || [];
+    const ids    = petTable.id || [];
     const labels = petTable[petField] || [];
-    state.petitionnaires = ids.map((id, i) => ({ value: String(id), label: String(labels[i] || '') }))
+    state.petitionnaires = ids
+      .map((id, i) => ({ value: String(id), label: String(labels[i] || '') }))
       .filter(it => it.label.trim() !== '');
 
     // Communes
     const cpTable = await grist.docApi.fetchTable(CONFIG.tables.Codes_postaux_reunion.tableId);
     const cpField = CONFIG.tables.Codes_postaux_reunion.fields.commune_libelle_complet.colId;
-    const rawCommunes = cpTable[cpField] || [];
-    state.communes = [...new Set(rawCommunes.map(c => String(c)).filter(c => c.trim() !== ''))].sort();
+    state.communes = [...new Set(
+      (cpTable[cpField] || []).map(c => String(c)).filter(c => c.trim() !== '')
+    )].sort();
 
-    // Type structure (liste de choix)
-    // On tente de récupérer les valeurs distinctes depuis la table Pétitionnaires
+    // Types de structure (colonne Choix unique — peut être encodée ["L","valeur"])
     const tsField = CONFIG.tables.Petitionnaires.fields.type_structure.colId;
     if (petTable[tsField]) {
       state.typeStructures = [...new Set(
-        (petTable[tsField] || []).map(v => String(v)).filter(v => v && v !== 'undefined')
+        (petTable[tsField] || []).map(v => {
+          if (Array.isArray(v)) return String(v[1] ?? '');
+          return String(v ?? '');
+        }).filter(v => v && v !== 'undefined' && v !== 'null' && v.trim() !== '')
       )].sort();
     }
 
     // Niveaux de signature
-    const nsTable = await grist.docApi.fetchTable(CONFIG.tables.Niveau_signature.tableId);
-    const nsField = CONFIG.tables.Niveau_signature.fields.LIBELLE.colId;
-    const nsIds = nsTable.id || [];
+    const nsTable  = await grist.docApi.fetchTable(CONFIG.tables.Niveau_signature.tableId);
+    const nsField  = CONFIG.tables.Niveau_signature.fields.LIBELLE.colId;
+    const nsIds    = nsTable.id || [];
     const nsLabels = nsTable[nsField] || [];
-    state.niveauxSignature = nsIds.map((id, i) => ({ value: String(id), label: String(nsLabels[i] || '') }))
+    state.niveauxSignature = nsIds
+      .map((id, i) => ({ value: String(id), label: String(nsLabels[i] || '') }))
       .filter(it => it.label.trim() !== '');
 
     // Courriers entrants
-    const ceTable = await grist.docApi.fetchTable(CONFIG.tables.Courriers_entrants.tableId);
-    const ceField = CONFIG.tables.Courriers_entrants.fields.libelle_courrier_entrant.colId;
-    const ceIds = ceTable.id || [];
+    const ceTable  = await grist.docApi.fetchTable(CONFIG.tables.Courriers_entrants.tableId);
+    const ceField  = CONFIG.tables.Courriers_entrants.fields.libelle_courrier_entrant.colId;
+    const ceIds    = ceTable.id || [];
     const ceLabels = ceTable[ceField] || [];
-    state.courriersEntrants = ceIds.map((id, i) => ({ value: String(id), label: String(ceLabels[i] || '') }))
+    state.courriersEntrants = ceIds
+      .map((id, i) => ({ value: String(id), label: String(ceLabels[i] || '') }))
       .filter(it => it.label.trim() !== '');
 
   } catch (err) {
@@ -1312,86 +1068,70 @@ async function loadGristData() {
 
 
 /* ======================================================
-   INITIALISATION DES DROPDOWNS
+   INITIALISATION DROPDOWNS
 ======================================================= */
 function initAllDropdowns() {
 
-  // ---- Pétitionnaire ----
   initDropdown({
-    inputId: 'dd-petitionnaire-input',
-    listId:  'dd-petitionnaire-list',
+    inputId: 'dd-petitionnaire-input', listId: 'dd-petitionnaire-list',
     getItems: () => state.petitionnaires,
-    allowEmpty: false,
     placeholder: 'Rechercher un destinataire...',
     onSelect: (value, label) => {
       if (value) {
-        state.selectedPetitionnaireId = value;
+        state.selectedPetitionnaireId    = value;
         state.selectedPetitionnaireLabel = label;
         $('recipient-badge-label').textContent = label;
         $('recipient-badge').classList.add('visible');
         $('creation-block').classList.remove('visible');
-        $('btn-toggle-creation').style.display = 'inline-flex';
       }
     }
   });
 
-  // ---- Communes PP ----
   initDropdown({
-    inputId: 'dd-commune-pp-input',
-    listId:  'dd-commune-pp-list',
+    inputId: 'dd-commune-pp-input', listId: 'dd-commune-pp-list',
     getItems: () => state.communes,
     placeholder: 'Rechercher une commune...',
-    onSelect: (value, label) => { state.selectedCommunePP = label; }
+    onSelect: (_, label) => { state.selectedCommunePP = label; }
   });
 
-  // ---- Communes PM ----
   initDropdown({
-    inputId: 'dd-commune-pm-input',
-    listId:  'dd-commune-pm-list',
+    inputId: 'dd-commune-pm-input', listId: 'dd-commune-pm-list',
     getItems: () => state.communes,
     placeholder: 'Rechercher une commune...',
-    onSelect: (value, label) => { state.selectedCommunePM = label; }
+    onSelect: (_, label) => { state.selectedCommunePM = label; }
   });
 
-  // ---- Type structure ----
   initDropdown({
-    inputId: 'dd-type-structure-input',
-    listId:  'dd-type-structure-list',
+    inputId: 'dd-type-structure-input', listId: 'dd-type-structure-list',
     getItems: () => state.typeStructures,
     placeholder: 'Sélectionner un type...',
-    onSelect: (value, label) => { state.selectedTypeStructure = label; }
+    onSelect: (_, label) => { state.selectedTypeStructure = label; }
   });
 
-  // ---- Niveau signature ----
   initDropdown({
-    inputId: 'dd-signature-input',
-    listId:  'dd-signature-list',
+    inputId: 'dd-signature-input', listId: 'dd-signature-list',
     getItems: () => state.niveauxSignature,
     placeholder: 'Rechercher un niveau de signature...',
     onSelect: (value, label) => {
-      state.selectedSignatureId = value;
+      state.selectedSignatureId    = value;
       state.selectedSignatureLabel = label;
     }
   });
 
-  // ---- Modalités d'envoi ----
   initDropdown({
-    inputId: 'dd-modalites-input',
-    listId:  'dd-modalites-list',
+    inputId: 'dd-modalites-input', listId: 'dd-modalites-list',
     getItems: () => CONFIG.modalitesEnvoi,
     placeholder: 'Choisir une modalité...',
-    onSelect: (value, label) => { state.selectedModalite = label; }
+    onSelect: (_, label) => { state.selectedModalite = label; }
   });
 
-  // ---- Courrier entrant ----
   initDropdown({
-    inputId: 'dd-courrier-entrant-input',
-    listId:  'dd-courrier-entrant-list',
+    inputId: 'dd-courrier-entrant-input', listId: 'dd-courrier-entrant-list',
     getItems: () => state.courriersEntrants,
     allowEmpty: true,
     placeholder: 'Rechercher un courrier entrant...',
     onSelect: (value, label) => {
-      state.selectedCourrierEntrantId = value;
+      state.selectedCourrierEntrantId    = value;
       state.selectedCourrierEntrantLabel = label;
     }
   });
@@ -1402,40 +1142,26 @@ function initAllDropdowns() {
    NAVIGATION ÉTAPES
 ======================================================= */
 function goToStep(step) {
-  // Panels
   $('panel-step1').classList.toggle('active', step === 1);
   $('panel-step2').classList.toggle('active', step === 2);
 
-  // Stepper indicators
-  const ind1 = $('step-indicator-1');
-  const ind2 = $('step-indicator-2');
-  const sep1  = $('step-sep-1');
+  $('step-indicator-1').className = 'step-item' + (step === 1 ? ' active' : ' done');
+  $('step-indicator-2').className = 'step-item' + (step === 2 ? ' active' : '');
+  $('step-sep-1').className       = 'step-sep'  + (step > 1  ? ' done'   : '');
 
-  ind1.className = 'step-item' + (step === 1 ? ' active' : ' done');
-  ind2.className = 'step-item' + (step === 2 ? ' active' : '');
-  sep1.className = 'step-sep' + (step > 1 ? ' done' : '');
-
-  // Boutons footer
-  $('btn-prev').style.display    = step > 1 ? 'inline-flex' : 'none';
-  $('btn-next').style.display    = step < 2 ? 'inline-flex' : 'none';
-  $('btn-submit').style.display  = step === 2 ? 'inline-flex' : 'none';
-  $('btn-cancel').style.display  = 'inline-flex';
+  $('btn-prev').style.display   = step > 1 ? 'inline-flex' : 'none';
+  $('btn-next').style.display   = step < 2 ? 'inline-flex' : 'none';
+  $('btn-submit').style.display = step === 2 ? 'inline-flex' : 'none';
 
   state.currentStep = step;
 
-  // Mise à jour recap destinataire
   if (step === 2) {
-    const label = state.createdPetitionnaireId
-      ? state.selectedPetitionnaireLabel
-      : state.selectedPetitionnaireLabel;
-    $('recap-destinataire').value = label || '(non défini)';
+    $('recap-destinataire').value = state.selectedPetitionnaireLabel || '(non défini)';
   }
 }
 
 function validateStep1() {
-  // Vérifier qu'un destinataire est sélectionné (existant ou créé)
-  if (!state.selectedPetitionnaireId && !state.createdPetitionnaireId) {
-    // Vérifier si le bloc création est visible et validé
+  if (!state.selectedPetitionnaireId) {
     const bloc = $('creation-block');
     if (bloc.classList.contains('visible')) {
       showToast('Veuillez enregistrer le destinataire avant de continuer.', 'error');
@@ -1450,29 +1176,27 @@ function validateStep1() {
 function validateStep2() {
   const cfg = CONFIG.tables.Courriers_sortants.fields;
   let valid = true;
-  let missingFields = [];
+  const missing = [];
 
   if (cfg.PROJET_SOUMIS_A_LA_SIGNATURE_DE.required && !state.selectedSignatureId) {
-    missingFields.push(cfg.PROJET_SOUMIS_A_LA_SIGNATURE_DE.label);
+    missing.push(cfg.PROJET_SOUMIS_A_LA_SIGNATURE_DE.label);
     $('dd-signature-input').classList.add('error');
     valid = false;
   } else { $('dd-signature-input').classList.remove('error'); }
 
   if (cfg.SUJET.required && !$('courrier-sujet').value.trim()) {
-    missingFields.push(cfg.SUJET.label);
+    missing.push(cfg.SUJET.label);
     $('courrier-sujet').classList.add('error');
     valid = false;
   } else { $('courrier-sujet').classList.remove('error'); }
 
   if (cfg.MODALITES_D_ENVOI.required && !state.selectedModalite) {
-    missingFields.push(cfg.MODALITES_D_ENVOI.label);
+    missing.push(cfg.MODALITES_D_ENVOI.label);
     $('dd-modalites-input').classList.add('error');
     valid = false;
   } else { $('dd-modalites-input').classList.remove('error'); }
 
-  if (!valid) {
-    showToast('Champs obligatoires manquants : ' + missingFields.join(', '), 'error', 4000);
-  }
+  if (!valid) showToast('Champs obligatoires manquants : ' + missing.join(', '), 'error', 4000);
   return valid;
 }
 
@@ -1484,22 +1208,20 @@ function validateNewPetitionnaireFields() {
   const typePet = document.querySelector('input[name="type_pet"]:checked').value;
   const cfg = CONFIG.tables.Petitionnaires.fields;
   let valid = true;
-  let missing = [];
+  const missing = [];
 
   if (typePet === 'Personne physique') {
-    if (cfg.civilite.required && !$('pp-civilite').value) { missing.push(cfg.civilite.label); $('pp-civilite').classList.add('error'); valid=false; } else $('pp-civilite').classList.remove('error');
-    if (cfg.nom.required && !$('pp-nom').value.trim()) { missing.push(cfg.nom.label); $('pp-nom').classList.add('error'); valid=false; } else $('pp-nom').classList.remove('error');
-    if (cfg.prenom.required && !$('pp-prenom').value.trim()) { missing.push(cfg.prenom.label); $('pp-prenom').classList.add('error'); valid=false; } else $('pp-prenom').classList.remove('error');
-    if (cfg.commune.required && !state.selectedCommunePP) { missing.push(cfg.commune.label); $('dd-commune-pp-input').classList.add('error'); valid=false; } else $('dd-commune-pp-input').classList.remove('error');
+    if (cfg.civilite.required && !$('pp-civilite').value)       { missing.push(cfg.civilite.label); $('pp-civilite').classList.add('error'); valid=false; } else $('pp-civilite').classList.remove('error');
+    if (cfg.nom.required && !$('pp-nom').value.trim())          { missing.push(cfg.nom.label);      $('pp-nom').classList.add('error');      valid=false; } else $('pp-nom').classList.remove('error');
+    if (cfg.prenom.required && !$('pp-prenom').value.trim())    { missing.push(cfg.prenom.label);   $('pp-prenom').classList.add('error');   valid=false; } else $('pp-prenom').classList.remove('error');
+    if (cfg.commune.required && !state.selectedCommunePP)       { missing.push(cfg.commune.label);  $('dd-commune-pp-input').classList.add('error'); valid=false; } else $('dd-commune-pp-input').classList.remove('error');
   } else {
-    if (cfg.structure.required && !$('pm-structure').value.trim()) { missing.push(cfg.structure.label); $('pm-structure').classList.add('error'); valid=false; } else $('pm-structure').classList.remove('error');
+    if (cfg.structure.required && !$('pm-structure').value.trim())   { missing.push(cfg.structure.label);      $('pm-structure').classList.add('error');         valid=false; } else $('pm-structure').classList.remove('error');
     if (cfg.type_structure.required && !state.selectedTypeStructure) { missing.push(cfg.type_structure.label); $('dd-type-structure-input').classList.add('error'); valid=false; } else $('dd-type-structure-input').classList.remove('error');
-    if (cfg.commune_pm.required && !state.selectedCommunePM) { missing.push(cfg.commune_pm.label); $('dd-commune-pm-input').classList.add('error'); valid=false; } else $('dd-commune-pm-input').classList.remove('error');
+    if (cfg.commune_pm.required && !state.selectedCommunePM)         { missing.push(cfg.commune_pm.label);     $('dd-commune-pm-input').classList.add('error');  valid=false; } else $('dd-commune-pm-input').classList.remove('error');
   }
 
-  if (!valid) {
-    showToast('Champs obligatoires manquants : ' + missing.join(', '), 'error', 4000);
-  }
+  if (!valid) showToast('Champs obligatoires manquants : ' + missing.join(', '), 'error', 4000);
   return valid;
 }
 
@@ -1507,11 +1229,12 @@ async function savePetitionnaire() {
   if (!validateNewPetitionnaireFields()) return;
 
   const typePet = document.querySelector('input[name="type_pet"]:checked').value;
-  const cfg = CONFIG.tables.Petitionnaires.fields;
+  const cfg     = CONFIG.tables.Petitionnaires.fields;
   const tableId = CONFIG.tables.Petitionnaires.tableId;
+  const btn     = $('btn-save-petitionnaire');
 
   let libelle = '';
-  let rowData = {};
+  const rowData = {};
   rowData[cfg.type_petitionnaire.colId] = typePet;
 
   if (typePet === 'Personne physique') {
@@ -1519,75 +1242,61 @@ async function savePetitionnaire() {
     const nom      = $('pp-nom').value.trim();
     const prenom   = $('pp-prenom').value.trim();
     libelle = [civilite, prenom, nom].filter(Boolean).join(' ');
-
-    rowData[cfg.civilite.colId]           = civilite;
-    rowData[cfg.nom.colId]                = nom;
-    rowData[cfg.prenom.colId]             = prenom;
-    rowData[cfg.autres_prenoms.colId]     = $('pp-autres-prenoms').value.trim();
-    rowData[cfg.email.colId]              = $('pp-email').value.trim();
-    rowData[cfg.telephone.colId]          = $('pp-telephone').value.trim();
-    rowData[cfg.adresse1.colId]           = $('pp-adresse1').value.trim();
-    rowData[cfg.adresse2.colId]           = $('pp-adresse2').value.trim();
-    rowData[cfg.bp.colId]                 = $('pp-bp').value.trim();
-    rowData[cfg.cedex.colId]              = $('pp-cedex').value.trim();
-    rowData[cfg.commune.colId]            = state.selectedCommunePP || '';
+    rowData[cfg.civilite.colId]       = civilite;
+    rowData[cfg.nom.colId]            = nom;
+    rowData[cfg.prenom.colId]         = prenom;
+    rowData[cfg.autres_prenoms.colId] = $('pp-autres-prenoms').value.trim();
+    rowData[cfg.email.colId]          = $('pp-email').value.trim();
+    rowData[cfg.telephone.colId]      = $('pp-telephone').value.trim();
+    rowData[cfg.adresse1.colId]       = $('pp-adresse1').value.trim();
+    rowData[cfg.adresse2.colId]       = $('pp-adresse2').value.trim();
+    rowData[cfg.bp.colId]             = $('pp-bp').value.trim();
+    rowData[cfg.cedex.colId]          = $('pp-cedex').value.trim();
+    rowData[cfg.commune.colId]        = state.selectedCommunePP || '';
   } else {
     const structure = $('pm-structure').value.trim();
     const sigle     = $('pm-sigle').value.trim();
     libelle = sigle ? `${structure} (${sigle})` : structure;
-
-    rowData[cfg.structure.colId]          = structure;
-    rowData[cfg.sigle.colId]              = sigle;
-    rowData[cfg.type_structure.colId]     = state.selectedTypeStructure || '';
-    rowData[cfg.email.colId]              = $('pm-email').value.trim();
-    rowData[cfg.telephone.colId]          = $('pm-telephone').value.trim();
-    rowData[cfg.adresse1.colId]           = $('pm-adresse1').value.trim();
-    rowData[cfg.adresse2.colId]           = $('pm-adresse2').value.trim();
-    rowData[cfg.bp.colId]                 = $('pm-bp').value.trim();
-    rowData[cfg.cedex.colId]              = $('pm-cedex').value.trim();
-    rowData[cfg.commune.colId]            = state.selectedCommunePM || '';
-    rowData[cfg.civilite_contact.colId]   = $('pm-civilite').value;
-    rowData[cfg.nom_contact.colId]        = $('pm-nom').value.trim();
-    rowData[cfg.prenom_contact.colId]     = $('pm-prenom').value.trim();
+    rowData[cfg.structure.colId]              = structure;
+    rowData[cfg.sigle.colId]                  = sigle;
+    rowData[cfg.type_structure.colId]         = state.selectedTypeStructure || '';
+    rowData[cfg.email.colId]                  = $('pm-email').value.trim();
+    rowData[cfg.telephone.colId]              = $('pm-telephone').value.trim();
+    rowData[cfg.adresse1.colId]               = $('pm-adresse1').value.trim();
+    rowData[cfg.adresse2.colId]               = $('pm-adresse2').value.trim();
+    rowData[cfg.bp.colId]                     = $('pm-bp').value.trim();
+    rowData[cfg.cedex.colId]                  = $('pm-cedex').value.trim();
+    rowData[cfg.commune.colId]                = state.selectedCommunePM || '';
+    rowData[cfg.civilite_contact.colId]       = $('pm-civilite').value;
+    rowData[cfg.nom_contact.colId]            = $('pm-nom').value.trim();
+    rowData[cfg.prenom_contact.colId]         = $('pm-prenom').value.trim();
     rowData[cfg.autres_prenoms_contact.colId] = $('pm-autres-prenoms').value.trim();
   }
-
   rowData[cfg.libelle_long.colId] = libelle;
 
-  const btn = $('btn-save-petitionnaire');
   setLoading('spinner-petitionnaire', btn, true);
-
   try {
-    const token = await grist.getAccessToken({ readOnly: false });
-    
-    const response = await fetch(
-      `${token.baseUrl}/tables/${tableId}/records`,
-      {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token.token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ records: [{ fields: rowData }] })
-      }
-    );
+    const token    = await grist.getAccessToken({ readOnly: false });
+    const response = await fetch(`${token.baseUrl}/tables/${tableId}/records`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token.token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ records: [{ fields: rowData }] })
+    });
     if (!response.ok) {
       const errText = await response.text();
-      throw new Error(`Erreur HTTP ${response.status} : ${errText}`);
+      throw new Error(`HTTP ${response.status} : ${errText}`);
     }
     const result = await response.json();
-    const newId = result.records[0].id;
-    state.createdPetitionnaireId = String(newId);
-    state.selectedPetitionnaireId = String(newId);
-    state.selectedPetitionnaireLabel = libelle;
+    const newId  = result.records[0].id;
 
-    // Mise à jour de la liste locale
+    state.createdPetitionnaireId     = String(newId);
+    state.selectedPetitionnaireId    = String(newId);
+    state.selectedPetitionnaireLabel = libelle;
     state.petitionnaires.push({ value: String(newId), label: libelle });
 
     $('recipient-badge-label').textContent = libelle;
     $('recipient-badge').classList.add('visible');
     $('creation-block').classList.remove('visible');
-    $('btn-toggle-creation').textContent = '+ Créer un autre destinataire';
 
     showToast('Destinataire créé avec succès !', 'success');
   } catch (err) {
@@ -1605,55 +1314,44 @@ async function savePetitionnaire() {
 async function saveCourrier() {
   if (!validateStep2()) return;
 
-  const cfg = CONFIG.tables.Courriers_sortants.fields;
+  const cfg     = CONFIG.tables.Courriers_sortants.fields;
   const tableId = CONFIG.tables.Courriers_sortants.tableId;
+  const btn     = $('btn-submit');
 
-  const destinataireId = parseInt(state.selectedPetitionnaireId, 10);
-
-  let rowData = {};
+  const rowData = {};
   rowData[cfg.PROJET_SOUMIS_A_LA_SIGNATURE_DE.colId] = parseInt(state.selectedSignatureId, 10) || null;
-  rowData[cfg.Destinataire.colId]                    = destinataireId || null;
+  rowData[cfg.Destinataire.colId]                    = parseInt(state.selectedPetitionnaireId, 10) || null;
   rowData[cfg.SUJET.colId]                           = $('courrier-sujet').value.trim();
-  rowData[cfg.MODALITES_D_ENVOI.colId]              = state.selectedModalite || '';
-  rowData[cfg.CONSIGNES_AU_SECRETARIAT.colId]       = $('courrier-consignes').value.trim();
-  rowData[cfg.N_DU_COURRIER_SIGNALE_PREFET.colId]   = $('courrier-prefet').value.trim();
-  rowData[cfg.Numero_RAR.colId]                     = $('courrier-rar').value.trim();
-  rowData[cfg.ADRESSE_DU_DOSSIER_SOUS_U.colId]      = $('courrier-adresse-dossier').value.trim();
+  rowData[cfg.MODALITES_D_ENVOI.colId]               = state.selectedModalite || '';
+  rowData[cfg.CONSIGNES_AU_SECRETARIAT.colId]        = $('courrier-consignes').value.trim();
+  rowData[cfg.N_DU_COURRIER_SIGNALE_PREFET.colId]    = $('courrier-prefet').value.trim();
+  rowData[cfg.Numero_RAR.colId]                      = $('courrier-rar').value.trim();
+  rowData[cfg.ADRESSE_DU_DOSSIER_SOUS_U.colId]       = $('courrier-adresse-dossier').value.trim();
   if (state.selectedCourrierEntrantId) {
     rowData[cfg.courrier_entrant.colId] = parseInt(state.selectedCourrierEntrantId, 10);
   }
 
-  const btn = $('btn-submit');
   setLoading('spinner-courrier', btn, true);
-
   try {
-    const token = await grist.getAccessToken({ readOnly: false });
-    
-    const response = await fetch(
-      `${token.baseUrl}/tables/${tableId}/records`,
-      {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token.token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ records: [{ fields: rowData }] })
-      }
-    );
+    const token    = await grist.getAccessToken({ readOnly: false });
+    const response = await fetch(`${token.baseUrl}/tables/${tableId}/records`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token.token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ records: [{ fields: rowData }] })
+    });
     if (!response.ok) {
       const errText = await response.text();
-      throw new Error(`Erreur HTTP ${response.status} : ${errText}`);
+      throw new Error(`HTTP ${response.status} : ${errText}`);
     }
     const result = await response.json();
-    const newId = result.records[0].id;
-    
+    const newId  = result.records[0].id;
+
     // Récupérer l'identifiant métier
     let identifiantAffiche = `Ligne #${newId}`;
     try {
-      const rowResp = await fetch(
-        `${token.baseUrl}/tables/${tableId}/records/${newId}`,
-        { headers: { 'Authorization': `Bearer ${token.token}` } }
-      );
+      const rowResp = await fetch(`${token.baseUrl}/tables/${tableId}/records/${newId}`, {
+        headers: { 'Authorization': `Bearer ${token.token}` }
+      });
       if (rowResp.ok) {
         const rowJson = await rowResp.json();
         const val = rowJson.fields?.[cfg.Identifiant_du_courrier.colId];
@@ -1661,16 +1359,13 @@ async function saveCourrier() {
       }
     } catch(e) { /* On garde l'ID de ligne par défaut */ }
 
-    // Afficher le bloc succès
     $('courrier-id-display').textContent = identifiantAffiche;
-    $('btn-parapheur-link').href = CONFIG.parapheurUrl;
+    $('btn-parapheur-link').href         = CONFIG.parapheurUrl;
     $('success-block').classList.add('visible');
-
-    // Masquer les champs du formulaire et le footer
     document.querySelector('.modal-footer').style.display = 'none';
-
     state.newCourrierCreated = true;
     showToast('Courrier créé avec succès !', 'success');
+
   } catch (err) {
     console.error('Erreur création courrier:', err);
     showToast('Erreur lors de la création du courrier : ' + err.message, 'error', 5000);
@@ -1681,40 +1376,40 @@ async function saveCourrier() {
 
 
 /* ======================================================
-   RESET COMPLET
+   RESET
 ======================================================= */
 function resetAll() {
-  // State
-  state.currentStep = 1;
-  state.selectedPetitionnaireId = null;
+  state.currentStep                = 1;
+  state.selectedPetitionnaireId    = null;
   state.selectedPetitionnaireLabel = null;
-  state.createdPetitionnaireId = null;
-  state.newCourrierCreated = false;
-  state.selectedSignatureId = null;
-  state.selectedSignatureLabel = null;
-  state.selectedModalite = null;
-  state.selectedCourrierEntrantId = null;
+  state.createdPetitionnaireId     = null;
+  state.newCourrierCreated         = false;
+  state.selectedSignatureId        = null;
+  state.selectedSignatureLabel     = null;
+  state.selectedModalite           = null;
+  state.selectedCourrierEntrantId  = null;
   state.selectedCourrierEntrantLabel = null;
-  state.selectedCommunePP = null;
-  state.selectedCommunePM = null;
-  state.selectedTypeStructure = null;
+  state.selectedCommunePP          = null;
+  state.selectedCommunePM          = null;
+  state.selectedTypeStructure      = null;
 
-  // Réinitialiser les inputs
-  const inputs = document.querySelectorAll('#modal input[type="text"], #modal input[type="email"], #modal input[type="tel"], #modal textarea');
-  inputs.forEach(el => { el.value = ''; el.classList.remove('error'); });
-  document.querySelectorAll('#modal select').forEach(el => { el.selectedIndex = 0; el.classList.remove('error'); });
-  document.querySelectorAll('#modal .dropdown-input').forEach(el => { el.value = ''; el.classList.remove('error'); });
-  document.querySelectorAll('#modal .dropdown-list').forEach(el => el.classList.remove('open'));
-  document.querySelectorAll('input[name="type_pet"]')[0].checked = true;
+  document.querySelectorAll('#modal input[type="text"], #modal input[type="email"], #modal input[type="tel"], #modal textarea')
+    .forEach(el => { el.value = ''; el.classList.remove('error'); });
+  document.querySelectorAll('#modal select')
+    .forEach(el => { el.selectedIndex = 0; el.classList.remove('error'); });
+  document.querySelectorAll('#modal .dropdown-input')
+    .forEach(el => { el.value = ''; el.classList.remove('error'); });
+  document.querySelectorAll('#modal .dropdown-list')
+    .forEach(el => el.classList.remove('open'));
 
-  // Sections
+  const radios = document.querySelectorAll('input[name="type_pet"]');
+  if (radios.length) radios[0].checked = true;
+
   $('creation-block').classList.remove('visible');
   $('recipient-badge').classList.remove('visible');
   $('success-block').classList.remove('visible');
   $('pp-section').classList.add('visible');
   $('pm-section').classList.remove('visible');
-
-  // Footer
   document.querySelector('.modal-footer').style.display = '';
 
   goToStep(1);
@@ -1725,59 +1420,49 @@ function resetAll() {
    ÉVÉNEMENTS
 ======================================================= */
 function bindEvents() {
-  
-  // Chargement initial au démarrage du widget
-  loadGristData();
 
-  // Le bouton Annuler remet juste le formulaire à zéro
-  $('btn-cancel').addEventListener('click', () => {
-    resetAll();
-    loadGristData();
-  });
-
-  // Navigation
+  // Bouton Suivant
   $('btn-next').addEventListener('click', () => {
     if (validateStep1()) goToStep(2);
   });
 
+  // Bouton Retour
   $('btn-prev').addEventListener('click', () => {
     if (state.currentStep > 1) goToStep(state.currentStep - 1);
   });
 
+  // Bouton Valider courrier
   $('btn-submit').addEventListener('click', saveCourrier);
 
-  // Toggle création pétitionnaire
+  // Toggle bloc création destinataire
   $('btn-toggle-creation').addEventListener('click', () => {
-    const bloc = $('creation-block');
-    bloc.classList.toggle('visible');
+    $('creation-block').classList.toggle('visible');
   });
 
-  // Changer le destinataire
+  // Modifier le destinataire sélectionné
   $('btn-change-recipient').addEventListener('click', () => {
-    state.selectedPetitionnaireId = null;
+    state.selectedPetitionnaireId    = null;
     state.selectedPetitionnaireLabel = null;
-    state.createdPetitionnaireId = null;
+    state.createdPetitionnaireId     = null;
     $('recipient-badge').classList.remove('visible');
     $('dd-petitionnaire-input').value = '';
     $('dd-petitionnaire-input').focus();
   });
 
-  // Type pétitionnaire (radio)
+  // Choix PP / PM
   document.querySelectorAll('input[name="type_pet"]').forEach(radio => {
     radio.addEventListener('change', () => {
-      const val = radio.value;
-      $('pp-section').classList.toggle('visible', val === 'Personne physique');
-      $('pm-section').classList.toggle('visible', val === 'Personne morale');
+      $('pp-section').classList.toggle('visible', radio.value === 'Personne physique');
+      $('pm-section').classList.toggle('visible', radio.value === 'Personne morale');
     });
   });
 
-  // Enregistrer pétitionnaire
+  // Enregistrer destinataire
   $('btn-save-petitionnaire').addEventListener('click', savePetitionnaire);
 
-  // Nouveau courrier (reset après succès)
+  // Créer un autre courrier
   $('btn-new-courrier').addEventListener('click', () => {
     resetAll();
-    // Recharger les données
     loadGristData();
   });
 }
@@ -1786,16 +1471,13 @@ function bindEvents() {
 /* ======================================================
    INITIALISATION GRIST
 ======================================================= */
-grist.ready({
-  requiredAccess: 'full',
-  columns: []
-});
+grist.ready({ requiredAccess: 'full', columns: [] });
 
-// Initialisation au chargement
 document.addEventListener('DOMContentLoaded', () => {
   applyLabelsFromConfig();
   bindEvents();
   initAllDropdowns();
+  loadGristData();
 });
 </script>
 </body>
