@@ -40,7 +40,7 @@
     }
     #header span { font-size: 18px; }
 
-    /* ===== BOUTON GUIDE UTILISATEUR (dans le header) ===== */
+    /* ===== BOUTON GUIDE UTILISATEUR ===== */
     #btn-guide {
       display: flex;
       align-items: center;
@@ -68,24 +68,18 @@
       box-shadow: 0 4px 14px rgba(0,0,0,0.22);
       transform: translateY(-1px);
     }
-    #btn-guide:active {
-      transform: scale(0.97);
-    }
+    #btn-guide:active { transform: scale(0.97); }
     #btn-guide svg {
-      width: 17px;
-      height: 17px;
+      width: 17px; height: 17px;
       flex-shrink: 0;
       fill: currentColor;
     }
-    /* Petite animation "pulsation" pour attirer l'attention */
     @keyframes pulse-guide {
       0%   { box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
       50%  { box-shadow: 0 2px 16px rgba(255,224,102,0.7), 0 2px 8px rgba(0,0,0,0.18); }
       100% { box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
     }
-    #btn-guide {
-      animation: pulse-guide 2.5s ease-in-out 1.5s 3;
-    }
+    #btn-guide { animation: pulse-guide 2.5s ease-in-out 1.5s 3; }
 
     /* ===== BARRE DE CONTRÔLES ===== */
     #controls {
@@ -128,25 +122,91 @@
       border-color: #0066cc;
       box-shadow: 0 0 0 2px rgba(0,102,204,0.15);
     }
+    /* Groupe année masqué/désactivé en vue glissante */
+    #grp-annee.hidden-ctrl {
+      opacity: 0.35;
+      pointer-events: none;
+    }
 
-    /* ===== BADGE EN POSTE ===== */
-    #sel-enposte.filtre-oui {
-      background: #edfaf3;
-      border-color: #2e9e6b;
-      color: #1a6644;
+    /* ===== BADGE SERVICE ===== */
+    #sel-service.filtre-service-actif {
+      background: #e8f0fb;
+      border-color: #0066cc;
+      color: #003f7d;
       font-weight: 700;
     }
-    #sel-enposte.filtre-non {
-      background: #fff4f0;
-      border-color: #e07050;
-      color: #8b3a20;
-      font-weight: 700;
-    }
-    #sel-enposte.filtre-tous {
+    #sel-service.filtre-service-tous {
       background: #f0f4ff;
       border-color: #7090cc;
       color: #2a3a6a;
       font-weight: 700;
+    }
+
+    /* ===== BADGE EN POSTE ===== */
+    #sel-enposte.filtre-oui {
+      background: #edfaf3; border-color: #2e9e6b; color: #1a6644; font-weight: 700;
+    }
+    #sel-enposte.filtre-non {
+      background: #fff4f0; border-color: #e07050; color: #8b3a20; font-weight: 700;
+    }
+    #sel-enposte.filtre-tous {
+      background: #f0f4ff; border-color: #7090cc; color: #2a3a6a; font-weight: 700;
+    }
+
+    /* ===== NAVIGATION MOIS GLISSANTS ===== */
+    #nav-glissant {
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+    #nav-glissant.visible { display: flex; }
+    .btn-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px; height: 28px;
+      border: 1px solid #c8d0dd;
+      border-radius: 6px;
+      background: #f0f4ff;
+      color: #003f7d;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
+      flex-shrink: 0;
+      line-height: 1;
+      padding: 0;
+    }
+    .btn-nav:hover {
+      background: #0066cc;
+      color: #fff;
+      border-color: #0066cc;
+      box-shadow: 0 2px 8px rgba(0,80,180,0.18);
+      transform: translateY(-1px);
+    }
+    .btn-nav:active { transform: scale(0.95); }
+    #lbl-periode-glissante {
+      font-size: 11px;
+      font-weight: 700;
+      color: #003f7d;
+      white-space: nowrap;
+      min-width: 160px;
+      text-align: center;
+    }
+    .btn-nav-today {
+      padding: 3px 10px;
+      width: auto;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 12px;
+      background: #ffe066;
+      color: #003f7d;
+      border: 1px solid #e8c800;
+    }
+    .btn-nav-today:hover {
+      background: #ffd700;
+      color: #002060;
+      border-color: #c8a800;
     }
 
     /* ===== LÉGENDE ===== */
@@ -166,8 +226,7 @@
       white-space: nowrap;
     }
     .legend-box {
-      width: 14px;
-      height: 14px;
+      width: 14px; height: 14px;
       border-radius: 3px;
       border: 1px solid rgba(0,0,0,0.12);
       flex-shrink: 0;
@@ -228,12 +287,8 @@
 
     /* Colonne nom agent (sticky gauche) */
     .col-agent {
-      min-width: 160px;
-      max-width: 180px;
-      width: 160px;
-      position: sticky;
-      left: 0;
-      z-index: 4;
+      min-width: 160px; max-width: 180px; width: 160px;
+      position: sticky; left: 0; z-index: 4;
       background: #fff;
       font-weight: 600;
       padding: 3px 8px;
@@ -245,8 +300,6 @@
       text-overflow: ellipsis;
       color: #1a2e4a;
     }
-
-    /* Colonne agent cliquable pour ajout de congés */
     td.col-agent.clickable-agent {
       cursor: pointer;
       transition: background 0.15s;
@@ -256,20 +309,11 @@
       color: #0055aa;
     }
 
-    /* Toutes les cellules d'une ligne agent sont cliquables pour ajouter un congé */
-    td.day-cell[data-agent-id] {
-      cursor: pointer;
-    }
-
     /* En-têtes sticky haut */
     thead tr th {
-      position: sticky;
-      top: 0;
-      z-index: 3;
+      position: sticky; top: 0; z-index: 3;
     }
     thead tr:nth-child(2) th { top: 28px; }
-
-    /* Coin supérieur gauche doublement sticky */
     thead tr:first-child th.col-agent {
       z-index: 6; top: 0; background: #fff;
     }
@@ -290,6 +334,13 @@
       height: 28px;
       white-space: nowrap;
     }
+    .th-month.th-month-current-year {
+      background: #005bb5 !important;
+    }
+    .th-month.th-month-today {
+      background: #0088ff !important;
+      box-shadow: inset 0 -3px 0 #ffe066;
+    }
 
     /* En-tête numéro de jour */
     .th-day {
@@ -305,21 +356,15 @@
     }
     .th-day .day-num  { display: block; font-size: 10px; font-weight: 700; color: #2d3748; }
     .th-day .day-name { display: block; font-size: 8px;  color: #aab; font-weight: 400; }
-
-    /* Mise en valeur du jour courant dans l'en-tête */
     .th-day.today-col .day-num {
-      background: #0066cc;
-      color: #fff;
+      background: #0066cc; color: #fff;
       border-radius: 50%;
-      width: 18px;
-      height: 18px;
-      line-height: 18px;
-      display: inline-block;
-      text-align: center;
+      width: 18px; height: 18px; line-height: 18px;
+      display: inline-block; text-align: center;
     }
-
     .th-day.weekend { background: #e4e9f0 !important; }
     .th-day.ferie   { background: #ffe0b2 !important; }
+    .th-day.year-sep { border-left: 3px solid #003f7d !important; }
 
     /* Cellules de données */
     td.day-cell {
@@ -333,24 +378,21 @@
       position: relative;
     }
     td.day-cell:hover { filter: brightness(0.88); z-index: 1; }
+    td.day-cell.year-sep { border-left: 3px solid #003f7d !important; }
 
-    /* Couleurs des états */
     td.day-cell.weekend { background: #e4e9f0; }
     td.day-cell.ferie   { background: #ffe0b2; }
-    td.day-cell.conge   { background: #E078FA; cursor: pointer; } /*-- changement couleur congés 2e9e6b -> E078FA */
+    td.day-cell.conge   { background: #E078FA; cursor: pointer; }
     td.day-cell.vac-sco { background: #f9d030; }
     td.day-cell.vide    { background: #fff; }
 
-    /* Colonne du jour courant légèrement teintée */
     td.day-cell.today-col.vide    { background: #f0f6ff; }
     td.day-cell.today-col.weekend { background: #d8e2f0; }
 
     /* Ligne vacances scolaires */
     tr.row-vacances td.col-agent {
-      background: #fffbea;
-      color: #8a6800;
-      font-style: italic;
-      font-size: 11px;
+      background: #fffbea; color: #8a6800;
+      font-style: italic; font-size: 11px;
       border-right: 2px solid #f0c030;
     }
     tr.row-vacances td { border-bottom: 2px solid #f0d060; }
@@ -363,7 +405,7 @@
     /* ===== TOOLTIP ===== */
     #tooltip {
       position: fixed;
-      background: rgba(0, 40, 90, 0.93);
+      background: rgba(0,40,90,0.93);
       color: #fff;
       padding: 5px 10px;
       border-radius: 5px;
@@ -385,27 +427,20 @@
     /* ===== MODALES ===== */
     .modal-overlay {
       display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 30, 70, 0.45);
+      position: fixed; inset: 0;
+      background: rgba(0,30,70,0.45);
       z-index: 1000;
       align-items: center;
       justify-content: center;
     }
-    .modal-overlay.active {
-      display: flex;
-    }
+    .modal-overlay.active { display: flex; }
     .modal-box {
       background: #fff;
       border-radius: 10px;
       box-shadow: 0 8px 32px rgba(0,40,100,0.22);
       padding: 28px 30px 22px 30px;
-      min-width: 320px;
-      max-width: 420px;
-      width: 95vw;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+      min-width: 320px; max-width: 420px; width: 95vw;
+      display: flex; flex-direction: column; gap: 16px;
       animation: modalIn 0.18s ease;
     }
     @keyframes modalIn {
@@ -413,108 +448,53 @@
       to   { opacity: 1; transform: none; }
     }
     .modal-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: #003f7d;
-      border-bottom: 2px solid #dde3ec;
-      padding-bottom: 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      font-size: 14px; font-weight: 700; color: #003f7d;
+      border-bottom: 2px solid #dde3ec; padding-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
     }
-    .modal-body {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .modal-field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .modal-body { display: flex; flex-direction: column; gap: 12px; }
+    .modal-field { display: flex; flex-direction: column; gap: 4px; }
     .modal-field label {
-      font-size: 11px;
-      font-weight: 700;
-      color: #4a5568;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      font-size: 11px; font-weight: 700; color: #4a5568;
+      text-transform: uppercase; letter-spacing: 0.05em;
     }
-    .modal-field input,
-    .modal-field select {
-      border: 1px solid #c8d0dd;
-      border-radius: 5px;
-      padding: 6px 9px;
-      font-size: 13px;
-      color: #222;
-      background: #f9fbfd;
-      outline: none;
+    .modal-field input, .modal-field select {
+      border: 1px solid #c8d0dd; border-radius: 5px;
+      padding: 6px 9px; font-size: 13px; color: #222;
+      background: #f9fbfd; outline: none; width: 100%;
       transition: border-color 0.2s, box-shadow 0.2s;
-      width: 100%;
     }
-    .modal-field input:focus,
-    .modal-field select:focus {
+    .modal-field input:focus, .modal-field select:focus {
       border-color: #0066cc;
       box-shadow: 0 0 0 2px rgba(0,102,204,0.15);
     }
-    .modal-field input[readonly],
-    .modal-field select[disabled] {
-      background: #eef2f7;
-      color: #667;
-      cursor: not-allowed;
+    .modal-field input[readonly], .modal-field select[disabled] {
+      background: #eef2f7; color: #667; cursor: not-allowed;
     }
     .modal-field .field-hint {
-      font-size: 10px;
-      color: #aab;
-      font-style: italic;
+      font-size: 10px; color: #aab; font-style: italic;
     }
     .modal-actions {
-      display: flex;
-      gap: 8px;
-      justify-content: flex-end;
-      margin-top: 4px;
-      flex-wrap: wrap;
+      display: flex; gap: 8px; justify-content: flex-end;
+      margin-top: 4px; flex-wrap: wrap;
     }
     .btn {
-      padding: 7px 18px;
-      border-radius: 6px;
-      border: none;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+      padding: 7px 18px; border-radius: 6px; border: none;
+      font-size: 12px; font-weight: 700; cursor: pointer;
       transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
       letter-spacing: 0.03em;
     }
     .btn:active { transform: scale(0.97); }
-    .btn-cancel {
-      background: #eef2f7;
-      color: #4a5568;
-      border: 1px solid #c8d0dd;
-    }
+    .btn-cancel  { background: #eef2f7; color: #4a5568; border: 1px solid #c8d0dd; }
     .btn-cancel:hover { background: #dde3ec; }
-    .btn-primary {
-      background: #0066cc;
-      color: #fff;
-    }
+    .btn-primary { background: #0066cc; color: #fff; }
     .btn-primary:hover { background: #0052a3; box-shadow: 0 2px 6px rgba(0,80,180,0.2); }
-    .btn-primary:disabled {
-      background: #9ab5d8;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
-    .btn-danger {
-      background: #e05050;
-      color: #fff;
-      margin-right: auto;
-    }
+    .btn-primary:disabled { background: #9ab5d8; cursor: not-allowed; box-shadow: none; }
+    .btn-danger  { background: #e05050; color: #fff; margin-right: auto; }
     .btn-danger:hover { background: #c03030; box-shadow: 0 2px 6px rgba(180,30,30,0.2); }
     .modal-error {
-      background: #fff0f0;
-      border: 1px solid #f0c0c0;
-      color: #c0392b;
-      border-radius: 5px;
-      padding: 6px 10px;
-      font-size: 11px;
-      display: none;
+      background: #fff0f0; border: 1px solid #f0c0c0; color: #c0392b;
+      border-radius: 5px; padding: 6px 10px; font-size: 11px; display: none;
     }
     .modal-error.visible { display: block; }
   </style>
@@ -524,14 +504,10 @@
   <!-- BANDEAU TITRE -->
   <div id="header">
     <span>🏖️</span> Calendrier des congés - Service Eau et Biodiversité
-
-    <!-- ★ BOUTON GUIDE UTILISATEUR ★ -->
     <a id="btn-guide"
        href="https://docs.numerique.gouv.fr/docs/869f5b0b-c2dc-45ca-9b63-eaaf30972b8b/"
-       target="_blank"
-       rel="noopener noreferrer"
+       target="_blank" rel="noopener noreferrer"
        title="Ouvrir le guide utilisateur (nouvelle fenêtre)">
-      <!-- Picto "livre ouvert / aide" en SVG inline — aucune dépendance externe -->
       <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10
                  10-4.477 10-10S17.523 2 12 2zm0 18a8 8 0
@@ -546,14 +522,17 @@
   <!-- BARRE DE CONTRÔLES -->
   <div id="controls">
 
-    <div class="ctrl-group">
+    <!-- Sélecteur Année (masqué en mode glissant) -->
+    <div class="ctrl-group" id="grp-annee">
       <label for="sel-annee">Année</label>
       <select id="sel-annee"></select>
     </div>
 
+    <!-- Sélecteur Vue -->
     <div class="ctrl-group">
       <label for="sel-vue">Vue</label>
       <select id="sel-vue">
+        <option value="glissant" selected>📅 12 mois glissants</option>
         <option value="annee">Année entière</option>
         <option value="T1">T1 — Jan › Mar</option>
         <option value="T2">T2 — Avr › Jun</option>
@@ -574,6 +553,23 @@
       </select>
     </div>
 
+    <!-- Navigation mois glissants -->
+    <div id="nav-glissant" class="visible">
+      <button class="btn-nav" id="btn-prev-mois" title="Reculer d'un mois">&#8249;</button>
+      <button class="btn-nav btn-nav-today" id="btn-today-glissant" title="Revenir à aujourd'hui">Aujourd'hui</button>
+      <button class="btn-nav" id="btn-next-mois" title="Avancer d'un mois">&#8250;</button>
+      <span id="lbl-periode-glissante"></span>
+    </div>
+
+    <!-- ★ Filtre Service ★ -->
+    <div class="ctrl-group">
+      <label for="sel-service">Service</label>
+      <select id="sel-service" class="filtre-service-actif">
+        <!-- peuplé dynamiquement — "SEB" présélectionné par défaut -->
+      </select>
+    </div>
+
+    <!-- Filtre Unité -->
     <div class="ctrl-group">
       <label for="sel-unite">Unité</label>
       <select id="sel-unite">
@@ -581,7 +577,7 @@
       </select>
     </div>
 
-    <!-- filtre En poste -->
+    <!-- Filtre En poste -->
     <div class="ctrl-group">
       <label for="sel-enposte">En poste</label>
       <select id="sel-enposte" class="filtre-oui">
@@ -591,10 +587,10 @@
       </select>
     </div>
 
-    <!-- changement couleur congés 2e9e6b -> E078FA-->
+    <!-- Légende -->
     <div id="legend">
       <div class="legend-item">
-        <div class="legend-box" style="background:#E078FA"></div>Congé 
+        <div class="legend-box" style="background:#E078FA"></div>Congé
       </div>
       <div class="legend-item">
         <div class="legend-box" style="background:#f9d030"></div>Vac. scolaires
@@ -642,9 +638,7 @@
         <div class="modal-field">
           <label for="ajout-debut">Date de début</label>
           <input type="date" id="ajout-debut" />
-          <span class="field-hint">
-            Format JJ/MM/AAAA — utilisez le calendrier ou saisissez manuellement.
-          </span>
+          <span class="field-hint">Format JJ/MM/AAAA — utilisez le calendrier ou saisissez manuellement.</span>
         </div>
         <div class="modal-field">
           <label for="ajout-fin">Date de fin</label>
@@ -675,9 +669,7 @@
         <div class="modal-field">
           <label for="detail-agent">Agent</label>
           <input type="text" id="detail-agent" readonly />
-          <span class="field-hint">
-            L'agent associé à ce congé ne peut pas être modifié.
-          </span>
+          <span class="field-hint">L'agent associé à ce congé ne peut pas être modifié.</span>
         </div>
         <div class="modal-field">
           <label for="detail-debut">Date de début</label>
@@ -696,7 +688,6 @@
       </div>
     </div>
   </div>
-
 </body>
 <script>
 // ================================================================
@@ -712,7 +703,11 @@ const MOIS_NOMS = [
 ];
 const JOURS_ABR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
 
-const VUE_MOIS = {
+// Valeur du filtre Service activé par défaut
+const SERVICE_DEFAUT = 'SEB';
+
+// Vues fixes (par indice de mois dans une année fixe)
+const VUE_MOIS_FIXES = {
   annee: [0,1,2,3,4,5,6,7,8,9,10,11],
   T1:[0,1,2], T2:[3,4,5], T3:[6,7,8], T4:[9,10,11],
   M0:[0],  M1:[1],  M2:[2],  M3:[3],
@@ -725,12 +720,13 @@ const VUE_MOIS = {
 // ----------------------------------------------------------------
 let gristAgents   = [];
 let gristConges   = [];
-let joursFeries   = {};
-let vacancesSco   = {};
 let anneeActive   = new Date().getFullYear();
 let cacheFeries   = {};
 let cacheVacances = {};
 let currentUserLogin = '';
+
+// ---- Mode 12 mois glissants ----
+let glissantDecalage = 0;   // en mois par rapport au mois courant
 
 const AUJOURD_HUI     = new Date();
 const AUJOURD_HUI_KEY = dateToKey(AUJOURD_HUI);
@@ -742,6 +738,17 @@ const AUJOURD_HUI_KEY = dateToKey(AUJOURD_HUI);
 function padZ(n)      { return String(n).padStart(2, '0'); }
 function dateToKey(d) { return `${d.getFullYear()}-${padZ(d.getMonth()+1)}-${padZ(d.getDate())}`; }
 function estWeekend(d){ const j = d.getDay(); return j === 0 || j === 6; }
+
+function moisDecale(delta) {
+  const ref = new Date(AUJOURD_HUI.getFullYear(), AUJOURD_HUI.getMonth() + delta, 1);
+  return { annee: ref.getFullYear(), mois: ref.getMonth() };
+}
+
+function getMoisGlissants() {
+  const liste = [];
+  for (let d = -6; d <= 5; d++) liste.push(moisDecale(glissantDecalage + d));
+  return liste;
+}
 
 function gristDateToJS(val) {
   if (val === null || val === undefined || val === '') return null;
@@ -761,10 +768,7 @@ function jsDateToGristTimestamp(dateStr) {
 function gristTimestampToInputDate(val) {
   const d = gristDateToJS(val);
   if (!d) return '';
-  const utcY = d.getUTCFullYear();
-  const utcM = padZ(d.getUTCMonth() + 1);
-  const utcD = padZ(d.getUTCDate());
-  return `${utcY}-${utcM}-${utcD}`;
+  return `${d.getUTCFullYear()}-${padZ(d.getUTCMonth()+1)}-${padZ(d.getUTCDate())}`;
 }
 
 function joursduMois(annee, mois) {
@@ -775,81 +779,57 @@ function joursduMois(annee, mois) {
 }
 
 // ================================================================
-//  JOURS FÉRIÉS — LA RÉUNION
+//  JOURS FÉRIÉS / VACANCES — multi-années
 // ================================================================
 
 function datePaques(annee) {
-  const a = annee % 19;
-  const b = Math.floor(annee / 100);
-  const c = annee % 100;
-  const d = Math.floor(b / 4);
-  const e = b % 4;
-  const f = Math.floor((b + 8) / 25);
-  const g = Math.floor((b - f + 1) / 3);
-  const h = (19*a + b - d - g + 15) % 30;
-  const i = Math.floor(c / 4);
-  const k = c % 4;
-  const l = (32 + 2*e + 2*i - h - k) % 7;
-  const m = Math.floor((a + 11*h + 22*l) / 451);
-  const month = Math.floor((h + l - 7*m + 114) / 31);
-  const day   = ((h + l - 7*m + 114) % 31) + 1;
-  return new Date(annee, month - 1, day);
+  const a=annee%19, b=Math.floor(annee/100), c=annee%100,
+        d=Math.floor(b/4), e=b%4, f=Math.floor((b+8)/25),
+        g=Math.floor((b-f+1)/3), h=(19*a+b-d-g+15)%30,
+        i=Math.floor(c/4), k=c%4, l=(32+2*e+2*i-h-k)%7,
+        m=Math.floor((a+11*h+22*l)/451),
+        month=Math.floor((h+l-7*m+114)/31),
+        day=((h+l-7*m+114)%31)+1;
+  return new Date(annee, month-1, day);
 }
 
 function calculerJoursFeriesReunionLocal(annee) {
   const f = {};
-  const ajouter = (mois, jour, nom) => {
-    f[`${annee}-${padZ(mois)}-${padZ(jour)}`] = nom;
-  };
-  ajouter(1,  1,  "Jour de l'an");
-  ajouter(5,  1,  "Fête du Travail");
-  ajouter(5,  8,  "Victoire 1945");
-  ajouter(7,  14, "Fête Nationale");
-  ajouter(8,  15, "Assomption");
-  ajouter(11, 1,  "Toussaint");
-  ajouter(11, 11, "Armistice");
-  ajouter(12, 25, "Noël");
-  ajouter(12, 20, "Fèt Kaf — Abolition de l'esclavage");
+  const aj = (mo, jo, nom) => { f[`${annee}-${padZ(mo)}-${padZ(jo)}`] = nom; };
+  aj(1,1,"Jour de l'an"); aj(5,1,"Fête du Travail"); aj(5,8,"Victoire 1945");
+  aj(7,14,"Fête Nationale"); aj(8,15,"Assomption"); aj(11,1,"Toussaint");
+  aj(11,11,"Armistice"); aj(12,25,"Noël"); aj(12,20,"Fèt Kaf — Abolition de l'esclavage");
   const paques = datePaques(annee);
-  const ajouterOffset = (offset, nom) => {
-    const d = new Date(paques);
-    d.setDate(d.getDate() + offset);
-    f[dateToKey(d)] = nom;
+  const ajO = (offset, nom) => {
+    const d = new Date(paques); d.setDate(d.getDate()+offset); f[dateToKey(d)] = nom;
   };
-  ajouterOffset(0,  "Pâques");
-  ajouterOffset(1,  "Lundi de Pâques");
-  ajouterOffset(39, "Ascension");
-  ajouterOffset(49, "Pentecôte");
-  ajouterOffset(50, "Lundi de Pentecôte");
+  ajO(0,"Pâques"); ajO(1,"Lundi de Pâques"); ajO(39,"Ascension");
+  ajO(49,"Pentecôte"); ajO(50,"Lundi de Pentecôte");
   return f;
 }
 
 async function chargerJoursFeries(annee) {
-  if (cacheFeries[annee]) { joursFeries = cacheFeries[annee]; return; }
+  if (cacheFeries[annee]) return cacheFeries[annee];
   try {
     const url = `https://calendrier.api.gouv.fr/jours-feries/la-reunion/${annee}.json`;
     const resp = await fetch(url);
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = await resp.json();
     cacheFeries[annee] = data;
-    joursFeries = data;
-  } catch (e) {
-    console.warn(`API jours fériés indisponible (${e.message}), calcul local.`);
+    return data;
+  } catch(e) {
+    console.warn(`API fériés indisponible (${annee}) :`, e.message);
     const local = calculerJoursFeriesReunionLocal(annee);
     cacheFeries[annee] = local;
-    joursFeries = local;
+    return local;
   }
 }
 
-// ================================================================
-//  VACANCES SCOLAIRES — LA RÉUNION
-// ================================================================
-
 async function chargerVacancesScolaires(annee) {
-  if (cacheVacances[annee]) { vacancesSco = cacheVacances[annee]; return; }
+  if (cacheVacances[annee]) return cacheVacances[annee];
   const resultat = {};
   try {
-    const anneesScol = [`${annee - 1}-${annee}`, `${annee}-${annee + 1}`];
+    const anneesScol = [`${annee-1}-${annee}`,`${annee}-${annee+1}`];
     for (const anSco of anneesScol) {
       const url =
         `https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/` +
@@ -866,20 +846,36 @@ async function chargerVacancesScolaires(annee) {
         const fin   = new Date(rec.end_date   || '');
         const nom   = rec.description || 'Vacances scolaires';
         if (isNaN(debut.getTime()) || isNaN(fin.getTime())) continue;
-        //CORRECTION : on recule la date de fin d'un jour car end_date = jour de reprise
         fin.setDate(fin.getDate() - 1);
-        for (let d = new Date(debut); d <= fin; d.setDate(d.getDate() + 1)) {
-          if (d.getFullYear() === annee) {
-            resultat[dateToKey(new Date(d))] = nom;
-          }
+        for (let d = new Date(debut); d <= fin; d.setDate(d.getDate()+1)) {
+          if (d.getFullYear() === annee) resultat[dateToKey(new Date(d))] = nom;
         }
       }
     }
-  } catch (e) {
+  } catch(e) {
     console.warn('Vacances scolaires non chargées :', e.message);
   }
   cacheVacances[annee] = resultat;
-  vacancesSco = resultat;
+  return resultat;
+}
+
+function getFerie(key) {
+  const annee = parseInt(key.substring(0,4), 10);
+  const data  = cacheFeries[annee];
+  return data ? (data[key] || null) : null;
+}
+
+function getVacances(key) {
+  const annee = parseInt(key.substring(0,4), 10);
+  const data  = cacheVacances[annee];
+  return data ? (data[key] || null) : null;
+}
+
+async function ensureAnneeChargee(annee) {
+  const promesses = [];
+  if (!cacheFeries[annee])   promesses.push(chargerJoursFeries(annee));
+  if (!cacheVacances[annee]) promesses.push(chargerVacancesScolaires(annee));
+  if (promesses.length) await Promise.all(promesses);
 }
 
 // ================================================================
@@ -894,10 +890,20 @@ function parseEnPoste(val) {
 }
 
 function filtrerAgents() {
+  const serviceFiltre = document.getElementById('sel-service').value;
   const uniteFiltre   = document.getElementById('sel-unite').value;
   const enPosteFiltre = document.getElementById('sel-enposte').value;
+
   return gristAgents.filter(agent => {
+    // ── Filtre Service ──────────────────────────────────────────
+    // '' = tous les services ; sinon comparaison exacte (insensible à la casse)
+    if (serviceFiltre && serviceFiltre !== '') {
+      const agentService = String(agent.service || '').trim().toUpperCase();
+      if (agentService !== serviceFiltre.trim().toUpperCase()) return false;
+    }
+    // ── Filtre Unité ────────────────────────────────────────────
     if (uniteFiltre && String(agent.unite || '') !== uniteFiltre) return false;
+    // ── Filtre En poste ─────────────────────────────────────────
     if (enPosteFiltre === 'oui' && !agent.en_poste) return false;
     if (enPosteFiltre === 'non' &&  agent.en_poste) return false;
     return true;
@@ -905,13 +911,64 @@ function filtrerAgents() {
 }
 
 // ================================================================
+//  COLONNES À AFFICHER
+// ================================================================
+
+function getColonnes() {
+  const vue = document.getElementById('sel-vue').value;
+  const colonnes = [];
+  if (vue === 'glissant') {
+    getMoisGlissants().forEach(({ annee, mois }) => {
+      joursduMois(annee, mois).forEach(d => colonnes.push({ annee, mois, jour: d }));
+    });
+  } else {
+    const moisListe = VUE_MOIS_FIXES[vue] || VUE_MOIS_FIXES['annee'];
+    moisListe.forEach(m => {
+      joursduMois(anneeActive, m).forEach(d =>
+        colonnes.push({ annee: anneeActive, mois: m, jour: d })
+      );
+    });
+  }
+  return colonnes;
+}
+
+function getMoisDistincts(colonnes) {
+  const vus = new Map();
+  colonnes.forEach(({ annee, mois }) => {
+    const key = `${annee}-${mois}`;
+    if (!vus.has(key)) vus.set(key, { annee, mois, nbJours: 0 });
+    vus.get(key).nbJours++;
+  });
+  return [...vus.values()];
+}
+
+// ================================================================
+//  LABEL PÉRIODE GLISSANTE
+// ================================================================
+
+function majLabelPeriodeGlissante() {
+  const lbl   = document.getElementById('lbl-periode-glissante');
+  const debut = moisDecale(glissantDecalage - 6);
+  const fin   = moisDecale(glissantDecalage + 5);
+  const fmtM  = (am) => `${MOIS_NOMS[am.mois].substring(0,3)}. ${am.annee}`;
+  lbl.textContent = `${fmtM(debut)} → ${fmtM(fin)}`;
+}
+
+// ================================================================
 //  CONSTRUCTION DU TABLEAU CALENDRIER
 // ================================================================
 
-function buildCalendar() {
+async function buildCalendar() {
   const table    = document.getElementById('calendar-table');
   const emptyMsg = document.getElementById('empty-msg');
   const agents   = filtrerAgents();
+  const vue      = document.getElementById('sel-vue').value;
+
+  // Affichage/masquage des contrôles selon le mode
+  const isGlissant = (vue === 'glissant');
+  document.getElementById('grp-annee').classList.toggle('hidden-ctrl', isGlissant);
+  document.getElementById('nav-glissant').classList.toggle('visible', isGlissant);
+  if (isGlissant) majLabelPeriodeGlissante();
 
   if (agents.length === 0) {
     table.innerHTML = '';
@@ -920,54 +977,61 @@ function buildCalendar() {
   }
   emptyMsg.style.display = 'none';
 
-  const vue = document.getElementById('sel-vue').value;
-  const moisAffiches = VUE_MOIS[vue] || VUE_MOIS['annee'];
+  const colonnes = getColonnes();
 
-  const colonnes = [];
-  moisAffiches.forEach(m => {
-    joursduMois(anneeActive, m).forEach(d => colonnes.push({ mois: m, jour: d }));
-  });
+  // Précharge les fériés / vacances pour toutes les années présentes
+  const anneesNecessaires = [...new Set(colonnes.map(c => c.annee))];
+  await Promise.all(anneesNecessaires.map(a => ensureAnneeChargee(a)));
 
-  // ── Dictionnaire congés par agent : { agentId(Number): Map<'YYYY-MM-DD', congeId> }
+  const moisDistincts = getMoisDistincts(colonnes);
+
+  // ── Dictionnaire congés par agent (multi-années, toute la durée)
   const congesParAgent = {};
   for (const cg of gristConges) {
     const debut = gristDateToJS(cg.date_debut);
     const fin   = gristDateToJS(cg.date_fin);
     if (!cg.agent_id || !debut || !fin) continue;
-
     if (!congesParAgent[cg.agent_id]) congesParAgent[cg.agent_id] = new Map();
-    for (let d = new Date(debut); d <= fin; d.setDate(d.getDate() + 1)) {
-      if (d.getFullYear() === anneeActive) {
-        congesParAgent[cg.agent_id].set(dateToKey(new Date(d)), cg.id);
-      }
+    const dIter = new Date(debut);
+    while (dIter <= fin) {
+      congesParAgent[cg.agent_id].set(dateToKey(new Date(dIter)), cg.id);
+      dIter.setDate(dIter.getDate() + 1);
     }
   }
 
+  const todayMois  = AUJOURD_HUI.getMonth();
+  const todayAnnee = AUJOURD_HUI.getFullYear();
+
   const parts = [];
 
-  // == THEAD ==
-  parts.push('<thead>');
-  parts.push('<tr>');
+  // ── THEAD ──────────────────────────────────────────────────────
+  parts.push('<thead><tr>');
   parts.push('<th class="col-agent th-month" rowspan="2"></th>');
-  moisAffiches.forEach(m => {
-    const nbj = new Date(anneeActive, m + 1, 0).getDate();
-    parts.push(
-      `<th class="th-month" colspan="${nbj}">${MOIS_NOMS[m]} ${anneeActive}</th>`
-    );
+  moisDistincts.forEach(({ annee, mois, nbJours }) => {
+    let cls = 'th-month';
+    if (annee === todayAnnee)                       cls += ' th-month-current-year';
+    if (annee === todayAnnee && mois === todayMois) cls += ' th-month-today';
+    const label = isGlissant
+      ? `${MOIS_NOMS[mois]} ${annee}`
+      : (vue === 'annee' || vue.startsWith('T') ? MOIS_NOMS[mois] : `${MOIS_NOMS[mois]} ${annee}`);
+    parts.push(`<th class="${cls}" colspan="${nbJours}">${label}</th>`);
   });
-  parts.push('</tr>');
+  parts.push('</tr><tr>');
 
-  parts.push('<tr>');
-  colonnes.forEach(({ jour }) => {
+  let prevAnnee = null;
+  colonnes.forEach(({ annee, jour }) => {
     const key     = dateToKey(jour);
     const wd      = estWeekend(jour);
-    const fe      = !!joursFeries[key];
+    const fNom    = getFerie(key);
     const isToday = (key === AUJOURD_HUI_KEY);
+    const isSep   = (prevAnnee !== null && annee !== prevAnnee);
+    prevAnnee = annee;
     let cls = 'th-day';
-    if (fe)      cls += ' ferie';
+    if (fNom)    cls += ' ferie';
     else if (wd) cls += ' weekend';
     if (isToday) cls += ' today-col';
-    const titleAttr = fe ? ` title="${escAttr(joursFeries[key])}"` : '';
+    if (isSep)   cls += ' year-sep';
+    const titleAttr = fNom ? ` title="${escAttr(fNom)}"` : '';
     parts.push(
       `<th class="${cls}"${titleAttr}>` +
         `<span class="day-num">${jour.getDate()}</span>` +
@@ -975,45 +1039,42 @@ function buildCalendar() {
       `</th>`
     );
   });
-  parts.push('</tr>');
-  parts.push('</thead>');
+  parts.push('</tr></thead>');
 
-  // == TBODY ==
+  // ── TBODY ──────────────────────────────────────────────────────
   parts.push('<tbody>');
 
-  // --- Ligne vacances scolaires (pas cliquable) ---
+  // Ligne vacances scolaires
   parts.push('<tr class="row-vacances">');
-  parts.push(
-    '<td class="col-agent" title="Vacances scolaires La Réunion">🏫 Vac. scolaires</td>'
-  );
-  colonnes.forEach(({ jour }) => {
+  parts.push('<td class="col-agent" title="Vacances scolaires La Réunion">🏫 Vac. scolaires</td>');
+  prevAnnee = null;
+  colonnes.forEach(({ annee, jour }) => {
     const key     = dateToKey(jour);
     const wd      = estWeekend(jour);
-    const fe      = !!joursFeries[key];
-    const vs      = !!vacancesSco[key];
+    const fNom    = getFerie(key);
+    const vsNom   = getVacances(key);
     const isToday = (key === AUJOURD_HUI_KEY);
+    const isSep   = (prevAnnee !== null && annee !== prevAnnee);
+    prevAnnee = annee;
     let cls = 'day-cell';
     let tip = '';
-    if (fe)      { cls += ' ferie';   tip = joursFeries[key]; }
-    else if (wd) { cls += ' weekend'; }
-    else if (vs) { cls += ' vac-sco'; tip = vacancesSco[key]; }
-    else         { cls += ' vide'; }
-    if (isToday)   cls += ' today-col';
+    if (fNom)       { cls += ' ferie';   tip = fNom; }
+    else if (wd)    { cls += ' weekend'; }
+    else if (vsNom) { cls += ' vac-sco'; tip = vsNom; }
+    else            { cls += ' vide'; }
+    if (isToday) cls += ' today-col';
+    if (isSep)   cls += ' year-sep';
     const t = tip ? ` title="${escAttr(tip)}"` : '';
     parts.push(`<td class="${cls}"${t}></td>`);
   });
   parts.push('</tr>');
 
-  // --- Lignes agents ---
+  // Lignes agents
   agents.forEach(agent => {
     const agNom    = agent.agent || `Agent ${agent.id}`;
-    //Lookup via identifiant_agent (prenom.nom) au lieu de agent.id
-    //const congesAg = congesParAgent[agent.identifiant_agent] || new Map();
     const congesAg = congesParAgent[agent.id] || new Map();
 
     parts.push('<tr>');
-
-    // Colonne nom : cliquable pour ajouter un congé
     parts.push(
       `<td class="col-agent clickable-agent" ` +
         `data-agent-id="${escAttr(String(agent.id))}" ` +
@@ -1021,37 +1082,37 @@ function buildCalendar() {
       `>${escHtml(agNom)}</td>`
     );
 
-    colonnes.forEach(({ jour }) => {
+    prevAnnee = null;
+    colonnes.forEach(({ annee, jour }) => {
       const key     = dateToKey(jour);
       const wd      = estWeekend(jour);
-      const fe      = !!joursFeries[key];
+      const fNom    = getFerie(key);
       const isToday = (key === AUJOURD_HUI_KEY);
+      const isSep   = (prevAnnee !== null && annee !== prevAnnee);
+      prevAnnee = annee;
+
       let cls = 'day-cell';
       let tip = '';
-      let dataCongeId  = '';
-      let dataAgentId  = '';
+      let dataCongeId = '';
+      let dataAgentId = '';
 
-      if (fe) {
-        cls += ' ferie';
-        tip  = joursFeries[key];
-        // Férié : cliquable pour ajouter un congé
+      if (fNom) {
+        cls += ' ferie'; tip = fNom;
         dataAgentId = ` data-agent-id="${escAttr(String(agent.id))}"`;
       } else if (wd) {
         cls += ' weekend';
-        // Week-end : cliquable pour ajouter un congé
         dataAgentId = ` data-agent-id="${escAttr(String(agent.id))}"`;
       } else if (congesAg.has(key)) {
-        // Congé existant : ouvre la modale détail (pas data-agent-id)
         const congeId = congesAg.get(key);
         cls += ' conge';
         tip  = `Congé — ${agNom} (cliquer pour détails)`;
         dataCongeId = ` data-conge-id="${congeId}"`;
       } else {
         cls += ' vide';
-        // Case vide : cliquable pour ajouter un congé
         dataAgentId = ` data-agent-id="${escAttr(String(agent.id))}"`;
       }
       if (isToday) cls += ' today-col';
+      if (isSep)   cls += ' year-sep';
 
       const t = tip ? ` title="${escAttr(tip)}"` : '';
       parts.push(`<td class="${cls}"${t}${dataCongeId}${dataAgentId}></td>`);
@@ -1078,17 +1139,11 @@ function attachTableClicks() {
 }
 
 function onTableClick(e) {
-  // --- Clic sur une case congé (détail) — testé EN PREMIER ---
   const congeCell = e.target.closest('td.day-cell.conge');
   if (congeCell && congeCell.dataset.congeId) {
-    const congeId = parseInt(congeCell.dataset.congeId, 10);
-    ouvrirModaleDetail(congeId);
+    ouvrirModaleDetail(parseInt(congeCell.dataset.congeId, 10));
     return;
   }
-
-  // --- Clic sur n'importe quelle cellule portant data-agent-id ---
-  // Couvre : td.col-agent.clickable-agent, td.day-cell.vide,
-  //          td.day-cell.weekend, td.day-cell.ferie
   const agentCell = e.target.closest('[data-agent-id]');
   if (agentCell) {
     const agentId = agentCell.dataset.agentId;
@@ -1102,26 +1157,22 @@ function onTableClick(e) {
 // ================================================================
 
 function ouvrirModaleAjout(agentIdPreselectionne) {
-  const overlay  = document.getElementById('modal-ajout');
   const selAgent = document.getElementById('ajout-agent');
-
   selAgent.innerHTML = '';
-  const agentsTries = [...gristAgents].sort((a, b) =>
-    (a.agent || '').localeCompare(b.agent || '', 'fr', { sensitivity: 'base' })
+  const agentsTries = [...gristAgents].sort((a,b) =>
+    (a.agent||'').localeCompare(b.agent||'','fr',{sensitivity:'base'})
   );
   agentsTries.forEach(ag => {
     const opt = document.createElement('option');
-    opt.value       = ag.id;
+    opt.value = ag.id;
     opt.textContent = ag.agent || ag.identifiant_agent || `Agent ${ag.id}`;
     if (ag.id === agentIdPreselectionne) opt.selected = true;
     selAgent.appendChild(opt);
   });
-
   document.getElementById('ajout-debut').value = '';
   document.getElementById('ajout-fin').value   = '';
   afficherErreurModale('ajout', '');
-
-  overlay.classList.add('active');
+  document.getElementById('modal-ajout').classList.add('active');
   document.getElementById('ajout-debut').focus();
 }
 
@@ -1135,71 +1186,54 @@ async function validerAjout() {
   const finStr   = document.getElementById('ajout-fin').value;
 
   if (!debutStr || !finStr) {
-    afficherErreurModale('ajout', 'Veuillez saisir une date de début et une date de fin.');
+    afficherErreurModale('ajout','Veuillez saisir une date de début et une date de fin.');
     return;
   }
   if (debutStr > finStr) {
-    afficherErreurModale('ajout', 'La date de début doit être antérieure ou égale à la date de fin.');
+    afficherErreurModale('ajout','La date de début doit être antérieure ou égale à la date de fin.');
     return;
   }
 
   const agent = gristAgents.find(a => a.id === agentId);
-  if (!agent) {
-    afficherErreurModale('ajout', 'Agent introuvable.');
-    return;
-  }
+  if (!agent) { afficherErreurModale('ajout','Agent introuvable.'); return; }
 
-  const btnValider = document.getElementById('ajout-btn-valider');
-  btnValider.disabled    = true;
-  btnValider.textContent = '⏳ En cours…';
+  const btn = document.getElementById('ajout-btn-valider');
+  btn.disabled = true; btn.textContent = '⏳ En cours…';
 
   try {
-    const tsDebut = jsDateToGristTimestamp(debutStr);
-    const tsFin   = jsDateToGristTimestamp(finStr);
-
-    await grist.docApi.applyUserActions([
-      ['AddRecord', 'Conges', null, {
-        IDENTIFIANT_AGENT : agent.identifiant_agent,
-        Agent             : agent.agent,
-        Date_de_debut        : tsDebut,
-        Date_de_fin          : tsFin,
-        Cree_par          : currentUserLogin || agent.identifiant_agent
-      }]
-    ]);
-
+    await grist.docApi.applyUserActions([['AddRecord','Conges',null,{
+      IDENTIFIANT_AGENT : agent.identifiant_agent,
+      Agent             : agent.agent,
+      Date_de_debut     : jsDateToGristTimestamp(debutStr),
+      Date_de_fin       : jsDateToGristTimestamp(finStr),
+      Cree_par          : currentUserLogin || agent.identifiant_agent
+    }]]);
     fermerModaleAjout();
     await chargerDonneesGrist();
     buildCalendar();
-
-  } catch (err) {
-    console.error('Erreur ajout congé :', err);
-    afficherErreurModale('ajout', `Erreur lors de l'enregistrement : ${err.message || err}`);
+  } catch(err) {
+    console.error('Erreur ajout :', err);
+    afficherErreurModale('ajout',`Erreur lors de l'enregistrement : ${err.message||err}`);
   } finally {
-    btnValider.disabled    = false;
-    btnValider.textContent = '✔ Valider';
+    btn.disabled = false; btn.textContent = '✔ Valider';
   }
 }
 
 // ================================================================
-//  MODALE DÉTAIL / MODIFICATION / SUPPRESSION D'UN CONGÉ
+//  MODALE DÉTAIL / MODIFICATION / SUPPRESSION
 // ================================================================
 
 let congeEnCours = null;
 
 function ouvrirModaleDetail(congeId) {
   const conge = gristConges.find(c => c.id === congeId);
-  if (!conge) {
-    console.warn(`Congé id=${congeId} introuvable dans gristConges.`);
-    return;
-  }
+  if (!conge) { console.warn(`Congé id=${congeId} introuvable.`); return; }
   congeEnCours = conge;
-
   document.getElementById('detail-id').value    = conge.id;
   document.getElementById('detail-agent').value = conge.agent_nom || conge.identifiant_agent || '';
   document.getElementById('detail-debut').value = gristTimestampToInputDate(conge.date_debut);
   document.getElementById('detail-fin').value   = gristTimestampToInputDate(conge.date_fin);
-
-  afficherErreurModale('detail', '');
+  afficherErreurModale('detail','');
   document.getElementById('modal-detail').classList.add('active');
   document.getElementById('detail-debut').focus();
 }
@@ -1211,81 +1245,59 @@ function fermerModaleDetail() {
 
 async function validerModification() {
   if (!congeEnCours) return;
-
   const debutStr = document.getElementById('detail-debut').value;
   const finStr   = document.getElementById('detail-fin').value;
-
   if (!debutStr || !finStr) {
-    afficherErreurModale('detail', 'Veuillez saisir une date de début et une date de fin.');
+    afficherErreurModale('detail','Veuillez saisir une date de début et une date de fin.');
     return;
   }
   if (debutStr > finStr) {
-    afficherErreurModale('detail', 'La date de début doit être antérieure ou égale à la date de fin.');
+    afficherErreurModale('detail','La date de début doit être antérieure ou égale à la date de fin.');
     return;
   }
-
-  const btnValider = document.getElementById('detail-btn-valider');
-  btnValider.disabled    = true;
-  btnValider.textContent = '⏳ En cours…';
-
+  const btn = document.getElementById('detail-btn-valider');
+  btn.disabled = true; btn.textContent = '⏳ En cours…';
   try {
-    const tsDebut = jsDateToGristTimestamp(debutStr);
-    const tsFin   = jsDateToGristTimestamp(finStr);
-
-    await grist.docApi.applyUserActions([
-      ['UpdateRecord', 'Conges', congeEnCours.id, {
-        Date_de_debut : tsDebut,
-        Date_de_fin   : tsFin
-      }]
-    ]);
-
+    await grist.docApi.applyUserActions([['UpdateRecord','Conges',congeEnCours.id,{
+      Date_de_debut : jsDateToGristTimestamp(debutStr),
+      Date_de_fin   : jsDateToGristTimestamp(finStr)
+    }]]);
     fermerModaleDetail();
     await chargerDonneesGrist();
     buildCalendar();
-
-  } catch (err) {
-    console.error('Erreur modification congé :', err);
-    afficherErreurModale('detail', `Erreur lors de la modification : ${err.message || err}`);
+  } catch(err) {
+    console.error('Erreur modification :', err);
+    afficherErreurModale('detail',`Erreur lors de la modification : ${err.message||err}`);
   } finally {
-    btnValider.disabled    = false;
-    btnValider.textContent = '✔ Modifier';
+    btn.disabled = false; btn.textContent = '✔ Modifier';
   }
 }
 
 async function supprimerConge() {
   if (!congeEnCours) return;
-
   const ok = window.confirm(
     `Supprimer le congé n°${congeEnCours.id} ` +
-    `(${congeEnCours.agent_nom || congeEnCours.identifiant_agent}) ?\n` +
+    `(${congeEnCours.agent_nom||congeEnCours.identifiant_agent}) ?\n` +
     `Cette action est irréversible.`
   );
   if (!ok) return;
-
-  const btnSupp = document.getElementById('detail-btn-supprimer');
-  btnSupp.disabled    = true;
-  btnSupp.textContent = '⏳ Suppression…';
-
+  const btn = document.getElementById('detail-btn-supprimer');
+  btn.disabled = true; btn.textContent = '⏳ Suppression…';
   try {
-    await grist.docApi.applyUserActions([
-      ['RemoveRecord', 'Conges', congeEnCours.id]
-    ]);
-
+    await grist.docApi.applyUserActions([['RemoveRecord','Conges',congeEnCours.id]]);
     fermerModaleDetail();
     await chargerDonneesGrist();
     buildCalendar();
-
-  } catch (err) {
-    console.error('Erreur suppression congé :', err);
-    afficherErreurModale('detail', `Erreur lors de la suppression : ${err.message || err}`);
+  } catch(err) {
+    console.error('Erreur suppression :', err);
+    afficherErreurModale('detail',`Erreur lors de la suppression : ${err.message||err}`);
   } finally {
-    btnSupp.disabled    = false;
-    btnSupp.textContent = '🗑 Supprimer';
+    btn.disabled = false; btn.textContent = '🗑 Supprimer';
   }
 }
 
 // ================================================================
-//  UTILITAIRE MESSAGES D'ERREUR DES MODALES
+//  UTILITAIRES MODALES
 // ================================================================
 
 function afficherErreurModale(which, msg) {
@@ -1300,20 +1312,19 @@ function afficherErreurModale(which, msg) {
 // ================================================================
 
 function scrollVerAujourdHui() {
-  if (anneeActive !== AUJOURD_HUI.getFullYear()) return;
-  const wrapper = document.getElementById('calendar-wrapper');
-  const table   = document.getElementById('calendar-table');
-  const thToday = table.querySelector('th.today-col');
+  const wrapper  = document.getElementById('calendar-wrapper');
+  const table    = document.getElementById('calendar-table');
+  const thToday  = table.querySelector('th.today-col');
   if (!thToday) return;
   const wrapperRect = wrapper.getBoundingClientRect();
   const thRect      = thToday.getBoundingClientRect();
   const offsetLeft  = thRect.left - wrapperRect.left + wrapper.scrollLeft;
-  const cibleScroll = offsetLeft - (wrapper.clientWidth / 2) + (thRect.width / 2);
-  wrapper.scrollTo({ left: Math.max(0, cibleScroll), behavior: 'smooth' });
+  const cible       = offsetLeft - (wrapper.clientWidth / 2) + (thRect.width / 2);
+  wrapper.scrollTo({ left: Math.max(0, cible), behavior: 'smooth' });
 }
 
 // ----------------------------------------------------------------
-//  Échappement sécurisé
+//  Échappement
 // ----------------------------------------------------------------
 function escHtml(s) {
   return String(s)
@@ -1339,9 +1350,7 @@ function escAttr(s) {
     tooltip.style.left = (e.clientX + 14) + 'px';
     tooltip.style.top  = (e.clientY  - 30) + 'px';
   });
-  document.addEventListener('mouseleave', () => {
-    tooltip.style.display = 'none';
-  });
+  document.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
 })();
 
 // ================================================================
@@ -1351,65 +1360,53 @@ function escAttr(s) {
 async function chargerDonneesGrist() {
   setStatus('Chargement des données Grist…', false);
   try {
-    // --- chargement contenu Agents ---
+    // ── Table Agents ──────────────────────────────────────────────
     const tA = await grist.docApi.fetchTable('Agents');
     gristAgents = [];
-    const nbA = (tA.id || []).length;
+    const nbA = (tA.id||[]).length;
     for (let i = 0; i < nbA; i++) {
       gristAgents.push({
         id:                tA.id[i],
         identifiant_agent: String(tA.IDENTIFIANT_AGENT?.[i] ?? ''),
         agent:             String(tA.AGENT?.[i]             ?? ''),
         unite:             String(tA.UNITE?.[i]             ?? ''),
+        // ★ Champ SERVICE — tentative de lecture sur plusieurs casses possibles
+        service:           String(
+                             tA.SERVICE?.[i]  ??
+                             tA.Service?.[i]  ??
+                             tA.service?.[i]  ??
+                             ''
+                           ).trim(),
         en_poste:          parseEnPoste(tA.EN_POSTE?.[i])
       });
     }
-    gristAgents.sort((a, b) =>
-      (a.agent || '').localeCompare(b.agent || '', 'fr', { sensitivity: 'base' })
+    gristAgents.sort((a,b) =>
+      (a.agent||'').localeCompare(b.agent||'','fr',{sensitivity:'base'})
     );
 
-    // --- Table Conges ---
+    // ── Table Conges ──────────────────────────────────────────────
     const tC = await grist.docApi.fetchTable('Conges');
     gristConges = [];
-    const nbC = (tC.id || []).length;
-
+    const nbC = (tC.id||[]).length;
     for (let i = 0; i < nbC; i++) {
       const debut =
-        tC.Date_de_debut?.[i] ??
-        tC.date_de_debut?.[i] ??
-        tC.DATE_DE_DEBUT?.[i] ??
-        tC.Date_debut?.[i]    ??
-        tC.DATE_DEBUT?.[i]    ??
-        null;
-
+        tC.Date_de_debut?.[i] ?? tC.date_de_debut?.[i] ??
+        tC.DATE_DE_DEBUT?.[i] ?? tC.Date_debut?.[i] ??
+        tC.DATE_DEBUT?.[i]    ?? null;
       const fin =
-        tC.Date_de_fin?.[i]   ??
-        tC.date_de_fin?.[i]   ??
-        tC.DATE_DE_FIN?.[i]   ??
-        tC.Date_fin?.[i]      ??
-        tC.DATE_FIN?.[i]      ??
-        null;
-
-      // Lecture du champ référence vers Liste_agents
-      // Grist renvoie l'id numérique de la ligne référencée
-      // On tente le champ référence d'abord, puis IDENTIFIANT_AGENT en fallback numérique
+        tC.Date_de_fin?.[i]   ?? tC.date_de_fin?.[i] ??
+        tC.DATE_DE_FIN?.[i]   ?? tC.Date_fin?.[i] ??
+        tC.DATE_FIN?.[i]      ?? null;
       const agentRefRaw =
-        tC.Liste_agents?.[i] ??
-        tC.IDENTIFIANT_AGENT?.[i] ??
-        null;
-
-      // Conversion explicite en Number pour que la jointure avec agent.id fonctionne
+        tC.Liste_agents?.[i] ?? tC.IDENTIFIANT_AGENT?.[i] ?? null;
       const agentRefId = agentRefRaw !== null ? Number(agentRefRaw) : null;
+      const agentNom   = String(tC.Agent?.[i] ?? tC.AGENT?.[i] ?? '').trim();
 
-      const agentNom = String(tC.Agent?.[i] ?? tC.AGENT?.[i] ?? '').trim();
-
-      if (debut === null || fin === null || agentRefId === null || isNaN(agentRefId)) {
-        continue;
-      }
+      if (debut === null || fin === null || agentRefId === null || isNaN(agentRefId)) continue;
 
       gristConges.push({
         id:                tC.id[i],
-        agent_id:          agentRefId,   // Number — correspond à agent.id dans gristAgents
+        agent_id:          agentRefId,
         identifiant_agent: String(agentRefRaw),
         agent_nom:         agentNom,
         date_debut:        debut,
@@ -1417,36 +1414,15 @@ async function chargerDonneesGrist() {
       });
     }
 
-
-// ========== Code pour débug la lecture des tables grist ==========
-console.log('=== AGENTS chargés ===');
-gristAgents.forEach(a => console.log(
-  `  id=${a.id} | identifiant_agent="${a.identifiant_agent}" | agent="${a.agent}"`
-));
-
-console.log('=== CONGÉS chargés ===');
-gristConges.forEach(c => console.log(
-  `  id=${c.id} | agent_id="${c.agent_id}" | debut=${c.date_debut} | fin=${c.date_fin}`
-));
-
-console.log('=== CORRESPONDANCES (jointure) ===');
-gristConges.forEach(c => {
-  const trouve = gristAgents.find(a =>
-    a.identifiant_agent === c.agent_id || a.id === c.agent_id
-  );
-  console.log(
-    `  Congé ${c.id} → agent_id="${c.agent_id}" → ${trouve ? '✅ ' + trouve.agent : '❌ AUCUN AGENT TROUVÉ'}`
-  );
-});
-// ========== FIN DEBUG ==========
-
+    peuplerFiltreService();   // ★ met à jour le select Service en conservant la valeur active
     peuplerFiltreUnite();
     hideStatus();
-  } catch (err) {
+
+  } catch(err) {
     console.error('Erreur Grist :', err);
     setStatus(
       '⚠ Impossible de charger les données. ' +
-      'Tables attendues : Agents (IDENTIFIANT_AGENT, AGENT, UNITE, EN_POSTE) ' +
+      'Tables attendues : Agents (IDENTIFIANT_AGENT, AGENT, UNITE, SERVICE, EN_POSTE) ' +
       'et Conges (IDENTIFIANT_AGENT, Date_de_debut, Date_de_fin, Agent).',
       true
     );
@@ -1468,6 +1444,56 @@ function peuplerFiltreAnnee() {
   }
 }
 
+/**
+ * Peuple le <select id="sel-service"> à partir des valeurs distinctes
+ * du champ SERVICE dans gristAgents.
+ *
+ * Règle de présélection (priorité décroissante) :
+ *   1. Conserver la valeur déjà sélectionnée (si elle existe toujours dans la liste).
+ *   2. Sinon, utiliser SERVICE_DEFAUT ('SEB') si présent dans la liste.
+ *   3. Sinon, tomber sur "— Tous —" ('').
+ */
+function peuplerFiltreService() {
+  const sel = document.getElementById('sel-service');
+  const valActuelle = sel.value;   // '' si premier appel (option par défaut non encore ajoutée)
+
+  // Collecte des services distincts présents dans la table
+  const services = [
+    ...new Set(
+      gristAgents
+        .map(a => String(a.service || '').trim())
+        .filter(Boolean)
+    )
+  ].sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' }));
+
+  sel.innerHTML = '<option value="">— Tous les services —</option>';
+
+  services.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s;
+    opt.textContent = s;
+    sel.appendChild(opt);
+  });
+
+  // Choix de la valeur à sélectionner
+  let valCible = '';
+  if (valActuelle && services.includes(valActuelle)) {
+    // 1. L'ancienne valeur est encore présente → on la conserve
+    valCible = valActuelle;
+  } else if (services.includes(SERVICE_DEFAUT)) {
+    // 2. La valeur par défaut 'SEB' est disponible → on l'applique
+    valCible = SERVICE_DEFAUT;
+  }
+  // sinon 3. → on reste sur '' (tous les services)
+
+  sel.value = valCible;
+  majStyleFiltreService(sel);
+}
+
+function majStyleFiltreService(sel) {
+  sel.className = sel.value ? 'filtre-service-actif' : 'filtre-service-tous';
+}
+
 function peuplerFiltreUnite() {
   const sel = document.getElementById('sel-unite');
   const valActuelle = sel.value;
@@ -1475,8 +1501,7 @@ function peuplerFiltreUnite() {
   const unites = [...new Set(gristAgents.map(a => a.unite).filter(Boolean))].sort();
   unites.forEach(u => {
     const opt = document.createElement('option');
-    opt.value       = u;
-    opt.textContent = u;
+    opt.value = u; opt.textContent = u;
     if (u === valActuelle) opt.selected = true;
     sel.appendChild(opt);
   });
@@ -1488,7 +1513,7 @@ function peuplerFiltreUnite() {
 function setStatus(msg, isError) {
   const bar = document.getElementById('status-bar');
   bar.style.display = 'flex';
-  bar.className     = isError ? 'error' : '';
+  bar.className = isError ? 'error' : '';
   document.getElementById('status-msg').textContent = msg;
   document.getElementById('spinner').style.display  = isError ? 'none' : 'block';
 }
@@ -1501,25 +1526,34 @@ function hideStatus() {
 // ================================================================
 async function refresh() {
   setStatus('Chargement du calendrier…', false);
-  await Promise.all([
-    chargerJoursFeries(anneeActive),
-    chargerVacancesScolaires(anneeActive)
-  ]);
+  const vue = document.getElementById('sel-vue').value;
+  if (vue === 'glissant') {
+    const moisListe = getMoisGlissants();
+    const annees = [...new Set(moisListe.map(m => m.annee))];
+    await Promise.all(annees.map(a => ensureAnneeChargee(a)));
+  } else {
+    await ensureAnneeChargee(anneeActive);
+  }
   hideStatus();
-  buildCalendar();
+  await buildCalendar();
 }
 
 // ================================================================
 //  ÉCOUTEURS SUR LES CONTRÔLES
 // ================================================================
+
 document.getElementById('sel-annee').addEventListener('change', async function () {
   anneeActive = parseInt(this.value, 10);
-  delete cacheFeries[anneeActive];
-  delete cacheVacances[anneeActive];
   await refresh();
 });
 
-document.getElementById('sel-vue').addEventListener('change', function () {
+document.getElementById('sel-vue').addEventListener('change', async function () {
+  await refresh();
+});
+
+// ★ Filtre Service
+document.getElementById('sel-service').addEventListener('change', function () {
+  majStyleFiltreService(this);
   buildCalendar();
 });
 
@@ -1535,31 +1569,39 @@ document.getElementById('sel-enposte').addEventListener('change', function () {
   buildCalendar();
 });
 
+// ---- Navigation mois glissants ----
+document.getElementById('btn-prev-mois').addEventListener('click', async function () {
+  glissantDecalage--;
+  await refresh();
+});
+document.getElementById('btn-next-mois').addEventListener('click', async function () {
+  glissantDecalage++;
+  await refresh();
+});
+document.getElementById('btn-today-glissant').addEventListener('click', async function () {
+  glissantDecalage = 0;
+  await refresh();
+});
+
 // ================================================================
 //  ÉCOUTEURS DES MODALES
 // ================================================================
 
-// --- Modale Ajout ---
 document.getElementById('ajout-btn-annuler').addEventListener('click', fermerModaleAjout);
 document.getElementById('ajout-btn-valider').addEventListener('click', validerAjout);
-document.getElementById('modal-ajout').addEventListener('click', function (e) {
+document.getElementById('modal-ajout').addEventListener('click', function(e) {
   if (e.target === this) fermerModaleAjout();
 });
 
-// --- Modale Détail ---
 document.getElementById('detail-btn-annuler').addEventListener('click', fermerModaleDetail);
 document.getElementById('detail-btn-valider').addEventListener('click', validerModification);
 document.getElementById('detail-btn-supprimer').addEventListener('click', supprimerConge);
-document.getElementById('modal-detail').addEventListener('click', function (e) {
+document.getElementById('modal-detail').addEventListener('click', function(e) {
   if (e.target === this) fermerModaleDetail();
 });
 
-// Fermeture par touche Échap
-document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape') {
-    fermerModaleAjout();
-    fermerModaleDetail();
-  }
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') { fermerModaleAjout(); fermerModaleDetail(); }
 });
 
 // ================================================================
@@ -1568,22 +1610,20 @@ document.addEventListener('keydown', function (e) {
 grist.ready({ requiredAccess: 'full' });
 
 (async function init() {
-  // Récupérer l'identifiant de l'utilisateur connecté (pour le champ Créé_par)
   try {
     const userInfo = await grist.getUser();
     if (userInfo && userInfo.email) {
       currentUserLogin = userInfo.email.split('@')[0];
     }
-  } catch (e) {
+  } catch(e) {
     console.warn("Impossible de récupérer l'utilisateur courant :", e);
   }
 
   peuplerFiltreAnnee();
-  await chargerDonneesGrist();
+  await chargerDonneesGrist();   // ← appelle peuplerFiltreService() en interne
   await refresh();
 
-  // Mise à jour automatique si les tables Grist sont modifiées
-  grist.on('message', async function (msg) {
+  grist.on('message', async function(msg) {
     if (msg && (msg.tableId === 'Agents' || msg.tableId === 'Conges')) {
       await chargerDonneesGrist();
       buildCalendar();
