@@ -748,6 +748,13 @@ const CONFIG = {
 
   tables: {
 
+    Codes_postaux_reunion: {
+      tableId: "Codes_postaux_reunion",  // ← vérifiez l'ID exact dans Grist
+      fields: {
+        commune_libelle_complet: { colId: "commune_libelle_complet", label: "Commune", required: false }
+      }
+    },
+    
     Petitionnaires: {
       tableId: "Petitionnaires",
       fields: {
@@ -758,35 +765,30 @@ const CONFIG = {
         prenom:                   { colId: "prenom",                  label: "Prénom",                  required: true  },
         autres_prenoms:           { colId: "Autres_prenoms",          label: "Autres prénoms",          required: false },
         email:                    { colId: "email",                   label: "Email",                   required: false },
-        telephone:                { colId: "telephone",               label: "Téléphone",               required: false },
+        telephone:                { colId: "contact_tel1",            label: "Téléphone",               required: false },
         adresse1:                 { colId: "adresse1",                label: "Adresse (ligne 1)",       required: false },
         adresse2:                 { colId: "adresse2",                label: "Adresse (ligne 2)",       required: false },
         bp:                       { colId: "BP",                      label: "BP",                      required: false },
-        cedex:                    { colId: "cedex",                   label: "Cedex",                   required: false },
-        commune:                  { colId: "commune",                 label: "Commune",                 required: true  },
+        cedex:                    { colId: "CEDEX",                   label: "Cedex",                   required: false },
+        commune:                  { colId: "Commune_libelle_complet", label: "Commune",                 required: true  },
         structure:                { colId: "structure",               label: "Structure",               required: true  },
         sigle:                    { colId: "sigle",                   label: "Sigle",                   required: false },
         type_structure:           { colId: "type_structure",          label: "Type de structure",       required: true  },
         email_pm:                 { colId: "email",                   label: "Email",                   required: false },
-        telephone_pm:             { colId: "telephone",               label: "Téléphone",               required: false },
+        telephone_pm:             { colId: "contact_tel1",            label: "Téléphone",               required: false },
         adresse1_pm:              { colId: "adresse1",                label: "Adresse (ligne 1)",       required: false },
         adresse2_pm:              { colId: "adresse2",                label: "Adresse (ligne 2)",       required: false },
         bp_pm:                    { colId: "BP",                      label: "BP",                      required: false },
-        cedex_pm:                 { colId: "cedex",                   label: "Cedex",                   required: false },
-        commune_pm:               { colId: "commune",                 label: "Commune",                 required: true  },
+        cedex_pm:                 { colId: "CEDEX",                   label: "Cedex",                   required: false },
+        commune_pm:               { colId: "Commune_libelle_complet", label: "Commune",                 required: true  },
         civilite_contact:         { colId: "civilite_contact",        label: "Civilité (contact)",      required: false },
         nom_contact:              { colId: "nom_contact",             label: "Nom du contact",          required: false },
         prenom_contact:           { colId: "prenom_contact",          label: "Prénom du contact",       required: false },
         autres_prenoms_contact:   { colId: "Autres_prenoms_contact",  label: "Autres prénoms",          required: false },
+        commune_libelle_complet: {  colId: "Commune_libelle_complet", label: "Commune",                 required: false },
       }
     },
 
-    Codes_postaux_reunion: {
-      tableId: "Codes_postaux_reunion",
-      fields: {
-        commune_libelle_complet: { colId: "commune_libelle_complet", label: "Commune", required: false }
-      }
-    },
 
     Niveau_signature: {
       tableId: "Niveau_signature",
@@ -850,6 +852,8 @@ const state = {
   selectedCourrierEntrantLabel: null,
   selectedCommunePP: null,
   selectedCommunePM: null,
+  selectedCommunePPId: null,
+  selectedCommunePMId: null,
   selectedTypeStructure: null,
 };
 
@@ -1024,12 +1028,25 @@ async function loadGristData() {
       .map((id, i) => ({ value: String(id), label: String(labels[i] || '') }))
       .filter(it => it.label.trim() !== '');
 
-    // Communes
-    const cpTable = await grist.docApi.fetchTable(CONFIG.tables.Codes_postaux_reunion.tableId);
-    const cpField = CONFIG.tables.Codes_postaux_reunion.fields.commune_libelle_complet.colId;
-    state.communes = [...new Set(
-      (cpTable[cpField] || []).map(c => String(c)).filter(c => c.trim() !== '')
-    )].sort();
+    // Communes — on charge les IDs et libellés pour pouvoir enregistrer la référence
+    const cpTable  = await grist.docApi.fetchTable(CONFIG.tables.Codes_postaux_reunion.tableId);
+    const cpField  = CONFIG.tables.Codes_postaux_reunion.fields.commune_libelle_complet.colId;
+    const cpIds    = cpTable.id || [];
+    const cpLabels = cpTable[cpField] || [];
+
+    // state.communes contient maintenant {value: id, label: libellé}
+    state.communes = cpIds
+      .map((id, i) => ({ value: String(id), label: String(cpLabels[i] || '') }))
+      .filter(it => it.label.trim() !== '' && it.label !== 'undefined');
+
+    // Dédoublonner par libellé en gardant le premier ID trouvé
+    const seen = new Set();
+    state.communes = state.communes.filter(it => {
+      if (seen.has(it.label)) return false;
+      seen.add(it.label);
+      return true;
+    });
+    state.communes.sort((a, b) => a.label.localeCompare(b.label));
 
     // Types de structure (colonne Choix unique — peut être encodée ["L","valeur"])
     const tsField = CONFIG.tables.Petitionnaires.fields.type_structure.colId;
@@ -1087,18 +1104,28 @@ function initAllDropdowns() {
     }
   });
 
+  // ---- Communes PP ----
   initDropdown({
-    inputId: 'dd-commune-pp-input', listId: 'dd-commune-pp-list',
+    inputId: 'dd-commune-pp-input',
+    listId:  'dd-commune-pp-list',
     getItems: () => state.communes,
     placeholder: 'Rechercher une commune...',
-    onSelect: (_, label) => { state.selectedCommunePP = label; }
+    onSelect: (value, label) => {
+      state.selectedCommunePP    = label;
+      state.selectedCommunePPId  = value;  // ← ID de la ligne dans Codes_postaux_reunion
+    }
   });
 
+  // ---- Communes PM ----
   initDropdown({
-    inputId: 'dd-commune-pm-input', listId: 'dd-commune-pm-list',
+    inputId: 'dd-commune-pm-input',
+    listId:  'dd-commune-pm-list',
     getItems: () => state.communes,
     placeholder: 'Rechercher une commune...',
-    onSelect: (_, label) => { state.selectedCommunePM = label; }
+    onSelect: (value, label) => {
+      state.selectedCommunePM    = label;
+      state.selectedCommunePMId  = value;  // ← ID de la ligne dans Codes_postaux_reunion
+    }
   });
 
   initDropdown({
@@ -1252,7 +1279,7 @@ async function savePetitionnaire() {
     rowData[cfg.adresse2.colId]       = $('pp-adresse2').value.trim();
     rowData[cfg.bp.colId]             = $('pp-bp').value.trim();
     rowData[cfg.cedex.colId]          = $('pp-cedex').value.trim();
-    rowData[cfg.commune.colId]        = state.selectedCommunePP || '';
+    rowData[cfg.commune.colId]        = parseInt(state.selectedCommunePPId, 10) || null;
   } else {
     const structure = $('pm-structure').value.trim();
     const sigle     = $('pm-sigle').value.trim();
@@ -1266,7 +1293,7 @@ async function savePetitionnaire() {
     rowData[cfg.adresse2.colId]               = $('pm-adresse2').value.trim();
     rowData[cfg.bp.colId]                     = $('pm-bp').value.trim();
     rowData[cfg.cedex.colId]                  = $('pm-cedex').value.trim();
-    rowData[cfg.commune.colId]                = state.selectedCommunePM || '';
+    rowData[cfg.commune.colId]                = parseInt(state.selectedCommunePMId, 10) || null;
     rowData[cfg.civilite_contact.colId]       = $('pm-civilite').value;
     rowData[cfg.nom_contact.colId]            = $('pm-nom').value.trim();
     rowData[cfg.prenom_contact.colId]         = $('pm-prenom').value.trim();
@@ -1276,18 +1303,10 @@ async function savePetitionnaire() {
 
   setLoading('spinner-petitionnaire', btn, true);
   try {
-    const token    = await grist.getAccessToken({ readOnly: false });
-    const response = await fetch(`${token.baseUrl}/tables/${tableId}/records`, {
-      method: 'POST',
-      headers: { 'Authorization': `Bearer ${token.token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ records: [{ fields: rowData }] })
-    });
-    if (!response.ok) {
-      const errText = await response.text();
-      throw new Error(`HTTP ${response.status} : ${errText}`);
-    }
-    const result = await response.json();
-    const newId  = result.records[0].id;
+    const result = await grist.docApi.applyUserActions([
+      ['AddRecord', tableId, null, rowData]
+    ]);
+    const newId = result.retValues[0];
 
     state.createdPetitionnaireId     = String(newId);
     state.selectedPetitionnaireId    = String(newId);
@@ -1333,28 +1352,18 @@ async function saveCourrier() {
 
   setLoading('spinner-courrier', btn, true);
   try {
-    const token    = await grist.getAccessToken({ readOnly: false });
-    const response = await fetch(`${token.baseUrl}/tables/${tableId}/records`, {
-      method: 'POST',
-      headers: { 'Authorization': `Bearer ${token.token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ records: [{ fields: rowData }] })
-    });
-    if (!response.ok) {
-      const errText = await response.text();
-      throw new Error(`HTTP ${response.status} : ${errText}`);
-    }
-    const result = await response.json();
-    const newId  = result.records[0].id;
+    const result = await grist.docApi.applyUserActions([
+      ['AddRecord', tableId, null, rowData]
+    ]);
+    const newId = result.retValues[0];
 
-    // Récupérer l'identifiant métier
+    // Récupérer l'identifiant métier via fetchTable
     let identifiantAffiche = `Ligne #${newId}`;
     try {
-      const rowResp = await fetch(`${token.baseUrl}/tables/${tableId}/records/${newId}`, {
-        headers: { 'Authorization': `Bearer ${token.token}` }
-      });
-      if (rowResp.ok) {
-        const rowJson = await rowResp.json();
-        const val = rowJson.fields?.[cfg.Identifiant_du_courrier.colId];
+      const table = await grist.docApi.fetchTable(tableId);
+      const rowIndex = (table.id || []).indexOf(newId);
+      if (rowIndex !== -1) {
+        const val = table[cfg.Identifiant_du_courrier.colId]?.[rowIndex];
         if (val) identifiantAffiche = String(val);
       }
     } catch(e) { /* On garde l'ID de ligne par défaut */ }
@@ -1392,6 +1401,8 @@ function resetAll() {
   state.selectedCommunePP          = null;
   state.selectedCommunePM          = null;
   state.selectedTypeStructure      = null;
+  state.selectedCommunePPId = null;
+  state.selectedCommunePMId = null;
 
   document.querySelectorAll('#modal input[type="text"], #modal input[type="email"], #modal input[type="tel"], #modal textarea')
     .forEach(el => { el.value = ''; el.classList.remove('error'); });
